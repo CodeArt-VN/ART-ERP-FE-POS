@@ -7,6 +7,7 @@ import { EnvService } from 'src/app/services/core/env.service';
 import { PromotionService } from 'src/app/services/custom/promotion.service';
 import { ApiSetting } from 'src/app/services/static/api-setting';
 import { PR_ProgramItemProvider, PR_ProgramPartnerProvider, PR_ProgramProvider, SALE_OrderDeductionProvider } from 'src/app/services/static/services.service';
+import { PR_ProgramService } from 'src/app/pages/PR/.services/pr-program.service';
 
 @Component({
 	selector: 'app-pos-voucher-modal',
@@ -19,7 +20,7 @@ export class POSVoucherModalPage extends PageBase {
 	Voucher;
 	SaleOrder;
 	constructor(
-		public pageProvider: PR_ProgramProvider,
+		public pageProvider: PR_ProgramService,
 		public programPartnerProvider: PR_ProgramPartnerProvider,
 		public programItemProvider: PR_ProgramItemProvider,
 		public deductionProvider: SALE_OrderDeductionProvider,
@@ -53,9 +54,8 @@ export class POSVoucherModalPage extends PageBase {
 			VoucherCodeList: voucherCodes,
 			SaleOrder: this.SaleOrder,
 		};
-		this.pageProvider.commonService
-			.connect('POST', 'PR/Program/CheckVoucher', postDTO)
-			.toPromise()
+		this.pageProvider
+			.checkVoucher(postDTO)
 			.then((result: any) => {
 				this.items = result;
 			})
@@ -99,9 +99,8 @@ export class POSVoucherModalPage extends PageBase {
 				VoucherCodeList: [this.Code],
 				SaleOrder: this.SaleOrder,
 			};
-			this.pageProvider.commonService
-				.connect('POST', 'PR/Program/CheckVoucher', postDTO)
-				.toPromise()
+			this.pageProvider
+				.checkVoucher(postDTO)
 				.then((voucher: any) => {
 					if (voucher.length > 0) {
 						this.Voucher = voucher[0];

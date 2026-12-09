@@ -1,10 +1,12 @@
 import { Component, OnInit, ChangeDetectorRef, Input } from '@angular/core';
+import { CRM_ContactService } from 'src/app/pages/CRM/.services/contact.service';
 import { PageBase } from 'src/app/page-base';
 import { ModalController, NavController, LoadingController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
-import { CRM_ContactProvider, CRM_PartnerTaxInfoProvider } from 'src/app/services/static/services.service';
+import {
+	CRM_PartnerTaxInfoProvider,
+} from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormGroup, FormControl, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { CommonService } from 'src/app/services/core/common.service';
 import { TranslateService } from '@ngx-translate/core';
 import { TreePageModule } from '../../_template/tree/tree.module';
@@ -35,7 +37,7 @@ export class POSInvoiceModalPage extends PageBase {
 	@Input() canAddEInvoiceInfo: boolean = false;
 	@Input() currentTaxInfoId: any = null;
 	constructor(
-		public pageProvider: CRM_ContactProvider,
+		public pageProvider: CRM_ContactService,
 		public partnerTaxInfoProvider: CRM_PartnerTaxInfoProvider,
 		public env: EnvService,
 		public navCtrl: NavController,
@@ -396,15 +398,8 @@ export class POSInvoiceModalPage extends PageBase {
 		if (value.length > 9) {
 			this.showSpinner = true;
 			Object.assign(this.query, { TaxCode: value });
-			let apiPath = {
-				method: 'GET',
-				url: function () {
-					return ApiSetting.apiDomain('CRM/Contact/SearchUnitInforByTaxCode');
-				},
-			};
-			this.commonService
-				.connect(apiPath.method, apiPath.url(), this.query)
-				.toPromise()
+			
+			this.pageProvider.searchUnitInforByTaxCode(this.query)
 				.then((result: any) => {
 					this.showSpinner = false;
 					if (result.Success === false || !result.TenChinhThuc) {

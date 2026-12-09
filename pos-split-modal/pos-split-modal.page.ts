@@ -1,3 +1,5 @@
+import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
+import { BANK_IncomingPaymentService } from 'src/app/pages/ACCOUNTANT/.services/bank-incoming-payment.service';
 import { Component, ChangeDetectorRef, Input } from '@angular/core';
 import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
@@ -16,6 +18,8 @@ import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 import { lib } from 'src/app/services/static/global-functions';
+import { POSService } from '../.services/pos.service';
+import { BANK_IncomingPaymentDetailService } from 'src/app/pages/ACCOUNTANT/.services/bank-incoming-payment-detail.service';
 
 @Component({
 	selector: 'app-pos-split-modal',
@@ -38,7 +42,9 @@ export class POSSplitModalPage extends PageBase {
 	paymentValidationMessage = '';
 
 	constructor(
-		public pageProvider: SALE_OrderProvider,
+		public pageProvider: SALE_OrderService,
+		public posService: POSService,
+		public incomingPaymentDetailService: BANK_IncomingPaymentDetailService,
 		public orderDetailProvider: SALE_OrderDetailProvider,
 		public contactProvider: CRM_ContactProvider,
 		public itemProvider: WMS_ItemProvider,
@@ -347,9 +353,8 @@ export class POSSplitModalPage extends PageBase {
 					this.item.IDBranch = this.env.selectedBranch;
 				}
 
-				this.pageProvider.commonService
-					.connect('POST', 'SALE/Order/MergeOrders/', this.item)
-					.toPromise()
+				this.posService
+					.mergeOrders(this.item)
 					.then((savedItem: any) => {
 						this.env.showMessage('Saving completed!', 'warning');
 						resolve(savedItem.Id);
@@ -634,9 +639,8 @@ export class POSSplitModalPage extends PageBase {
 						});
 					});
 				});
-				this.pageProvider.commonService
-					.connect('POST', 'SALE/Order/SplitPosOrder/', postItem)
-					.toPromise()
+				this.posService
+					.splitPosOrder(postItem)
 					.then((savedItem: any) => {
 						if (publishEventCode) {
 							this.env.publishEvent({ Code: publishEventCode });
@@ -796,9 +800,8 @@ export class POSSplitModalPage extends PageBase {
 	}
 
 	private getPaymentReceived(IDSaleOrder) {
-		return this.pageProvider.commonService
-			.connect('GET', 'BANK/IncomingPaymentDetail', { IDSaleOrder })
-			.toPromise()
+		return this.incomingPaymentDetailService
+			.readBySaleOrder({ IDSaleOrder })
 			.then((result: any) => {
 				const paymentList = Array.isArray(result) ? result : [];
 				const paidAmount = paymentList

@@ -1,14 +1,18 @@
+import { BANK_IncomingPaymentService } from 'src/app/pages/ACCOUNTANT/.services/bank-incoming-payment.service';
 import { Component, ChangeDetectorRef, Input } from '@angular/core';
+import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
 import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { CRM_ContactProvider, SALE_OrderProvider } from 'src/app/services/static/services.service';
+import {
+	CRM_ContactProvider,
+} from 'src/app/services/static/services.service';
+import { BANK_IncomingPaymentDetailService } from 'src/app/pages/ACCOUNTANT/.services/bank-incoming-payment-detail.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 
 @Component({
 	selector: 'app-pos-merge-modal',
@@ -26,7 +30,9 @@ export class POSMergeModalPage extends PageBase {
 	isCanMerge = true;
 
 	constructor(
-		public pageProvider: SALE_OrderProvider,
+		public pageProvider: SALE_OrderService,
+		public incomingPaymentService: BANK_IncomingPaymentService,
+		public incomingPaymentDetailService: BANK_IncomingPaymentDetailService,
 		public contactProvider: CRM_ContactProvider,
 		public env: EnvService,
 		public navCtrl: NavController,
@@ -135,12 +141,7 @@ export class POSMergeModalPage extends PageBase {
 	}
 
 	mergeSaleOrders() {
-		let apiPath = {
-			method: 'POST',
-			url: function () {
-				return ApiSetting.apiDomain('SALE/Order/MergeOrders/');
-			},
-		};
+		
 
 		return new Promise((resolve, reject) => {
 			if (!this.item.Ids.length || !this.item.IDContact) {
@@ -153,9 +154,7 @@ export class POSMergeModalPage extends PageBase {
 				if (!this.item.IDBranch) {
 					this.item.IDBranch = this.env.selectedBranch;
 				}
-				this.pageProvider.commonService
-					.connect(apiPath.method, apiPath.url(), this.item)
-					.toPromise()
+				this.pageProvider.mergeOrders(this.item)
 					.then((savedItem: any) => {
 						this.env.showMessage('Saving completed!', 'success');
 						resolve(savedItem.Id);
@@ -213,9 +212,8 @@ export class POSMergeModalPage extends PageBase {
 	}
 
 	private getPaymentReceived(IDSaleOrder) {
-		return this.pageProvider.commonService
-			.connect('GET', 'BANK/IncomingPaymentDetail', { IDSaleOrder })
-			.toPromise()
+		return this.incomingPaymentDetailService
+			.readBySaleOrder({ IDSaleOrder })
 			.then((result: any) => {
 				const paymentList = Array.isArray(result) ? result : [];
 				const paidAmount = paymentList

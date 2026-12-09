@@ -1,3 +1,4 @@
+import { POS_MenuService } from 'src/app/pages/POS/.services/pos-menu.service';
 import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
@@ -6,7 +7,6 @@ import { EnvService } from 'src/app/services/core/env.service';
 import { POS_KitchenProvider, POS_MenuDetailProvider, POS_MenuProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { environment } from 'src/environments/environment';
 
 @Component({
@@ -26,6 +26,7 @@ export class POSMenuDetailPage extends PageBase {
 	zoomedImage: string = null;
 
 	constructor(
+		public posMenuService: POS_MenuService,
 		public pageProvider: POS_MenuProvider,
 		public menuDetailProvider: POS_MenuDetailProvider,
 		public itemProvider: WMS_ItemProvider,
@@ -103,16 +104,7 @@ export class POSMenuDetailPage extends PageBase {
 			return;
 		}
 
-		let apiDomain = this.uploadContext.isParent ? 'POS/Menu/UploadPOSMenuIcons/' : 'POS/Menu/UploadPOSMenuDetailIcons/';
-		let id = this.uploadContext.id;
-		let apiPath = {
-			method: 'UPLOAD',
-			url: function () {
-				return ApiSetting.apiDomain(apiDomain) + id;
-			},
-		};
-
-		this.commonService.upload(apiPath, event.target.files[0]).then((result: any) => {
+		this.posMenuService.uploadMenuIcon(this.uploadContext.isParent, this.uploadContext.id, event.target.files[0]).then((result: any) => {
 			if (result != null) {
 				this.env.showMessage('Upload successful', 'success');
 				const envImage = environment.posImagesServer + result;
@@ -120,7 +112,7 @@ export class POSMenuDetailPage extends PageBase {
 					this.Image = envImage;
 				} else {
 					let groups = <FormArray>this.formGroup.controls.Lines;
-					let group = groups.controls.find((g) => g.get('Id').value == id);
+					let group = groups.controls.find((g) => g.get('Id').value == this.uploadContext.id);
 					if (group) {
 						group.get('Image').setValue(envImage);
 						//group.get('Image').markAsDirty();
@@ -158,7 +150,7 @@ export class POSMenuDetailPage extends PageBase {
 		let groups = <FormArray>this.formGroup.controls.Lines;
 		let group = this.formBuilder.group({
 			_IDItemDataSource: this.buildSelectDataSource((term) => {
-				return this.pageProvider.commonService.connect('GET', 'POS/Menu/ItemSearch/',{
+				return this.posMenuService.itemSearch({
 					// IsVendorSearch: this._IDVendor ? true : false,
 					IsSalesItem: true,
 					SortBy: ['Id_desc'],

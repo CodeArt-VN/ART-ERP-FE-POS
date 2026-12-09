@@ -7,11 +7,12 @@ import { ActivatedRoute } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { lib } from 'src/app/services/static/global-functions';
 import { CommonService } from 'src/app/services/core/common.service';
-import { POSWorkOrder, POSWorkOrderItem, POSWorkOrderZone } from '../_services/interface.model';
+import { POSWorkOrder, POSWorkOrderItem, POSWorkOrderZone } from '../.services/interface.model';
 import { forEachChild } from 'typescript';
 import { printData, PrintingService } from 'src/app/services/util/printing.service';
 import { Subscription } from 'rxjs';
-import { POSService } from '../_services/pos.service';
+import { POSService } from '../.services/pos.service';
+import { POS_WorkOrderService } from '../.services/pos-work-order.service';
 import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
 
 @Component({
@@ -57,6 +58,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 		public formBuilder: FormBuilder,
 		public printingService: PrintingService,
 		public posService: POSService,
+		public workOrderService: POS_WorkOrderService,
 		public sys_ConfigProvider: SYS_ConfigProvider,
 	) {
 		super();
@@ -121,7 +123,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			return;
 		}
 
-		this.commonService.connect('GET', 'POS/WorkOrder/GetService/' + this.id, null).toPromise().then(
+		this.workOrderService.getService(this.id).then(
 			(data: any) => {
 				if (this.hasNewKitchenItems(this.orderList, data)) {
 					this.orderList = data;
@@ -202,7 +204,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 				this.loadConfig();
 
 				// Sau khi hoàn thành, gọi API lấy danh sách order
-				return this.commonService.connect('GET', 'POS/WorkOrder/GetService/' + this.id, null).toPromise();
+				return this.workOrderService.getService(this.id);
 			})
 			.then((data: any) => {
 				console.log('ListData', data);
@@ -403,7 +405,6 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			});
 		})
 
-
 		let order: POSWorkOrder;
 		if (this._useKeyboard) {
 			zone.orders.forEach(o => {
@@ -547,7 +548,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			}
 
 			this.removeOrder(fromZoneId);
-			this.commonService.connect('POST', 'POS/WorkOrder/ChangeStatus', orderResult).toPromise().then();
+			this.workOrderService.changeStatus(orderResult).then();
 
 			this.setKeyItems(orderFrom);
 			this.listItemsChange = [];
@@ -642,7 +643,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 
 			let postDTO = { Id: itemInOrderTo.Id, Status: this.getZone(toZoneId).name, Code: itemInOrderTo.code };
 			orderResult.push(postDTO);
-			this.commonService.connect('POST', 'POS/WorkOrder/ChangeStatus', orderResult).toPromise().then();
+			this.workOrderService.changeStatus(orderResult).then();
 
 			this.setKeyItems(orderFrom);
 		}
@@ -731,7 +732,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			let postDTO = { Id: i.Id, Status: this.getZone(toZoneId).name, Code: i.code };
 			orderResult.push(postDTO)
 		});
-		this.commonService.connect('POST', 'POS/WorkOrder/ChangeStatus', orderResult).toPromise().then();
+		this.workOrderService.changeStatus(orderResult).then();
 
 		this.removeOrder(fromZoneId);
 	}
@@ -1037,7 +1038,6 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 					}
 				};
 			}
-
 
 			// Lắng nghe phím khi alert mở
 			setTimeout(() => {

@@ -9,7 +9,7 @@ import { EnvService } from 'src/app/services/core/env.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { BANK_IncomingPaymentDetailProvider, BANK_IncomingPaymentProvider } from 'src/app/services/static/services.service';
 import { environment } from 'src/environments/environment';
-import { POSService } from '../_services/pos.service';
+import { POSService } from '../.services/pos.service';
 
 @Component({
 	selector: 'app-pos-payment-modal',

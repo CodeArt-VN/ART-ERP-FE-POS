@@ -1,3 +1,4 @@
+import { BANK_IncomingPaymentService } from 'src/app/pages/ACCOUNTANT/.services/bank-incoming-payment.service';
 import { Component, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
@@ -36,7 +37,8 @@ import { NumberInputModalComponent } from 'src/app/modals/number-input-modal/num
 import QRCode from 'qrcode';
 import { printData, PrintingService } from 'src/app/services/util/printing.service';
 import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.service';
-import { POSService } from '../_services/pos.service';
+import { POSService } from '../.services/pos.service';
+import { CRM_ContactService } from '../../CRM/.services/contact.service';
 import { InputControlComponent } from 'src/app/components/controls/input-control.component';
 import { EVENT_TYPE } from 'src/app/services/static/event-type';
 import { PromotionService } from 'src/app/services/custom/promotion.service';
@@ -99,7 +101,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 	_defaultREFID = 0;
 
 	_contactDataSource = this.buildSelectDataSource((term) => {
-		return this.commonService.connect('GET', 'CRM/Contact/POSSearch', {
+		return this.contactService.posSearch({
 			Take: 20,
 			Skip: 0,
 			SkipMCP: true,
@@ -115,6 +117,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 	constructor(
 		public posService: POSService,
 		public pageProvider: SALE_OrderProvider,
+		public incomingPaymentService: BANK_IncomingPaymentService,
 		public programProvider: PR_ProgramProvider,
 		// Providers below are replaced by posService.dataSource - kept for backward compatibility
 		// public kitchenProvider: POS_KitchenProvider,
@@ -123,6 +126,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 		// public tableGroupProvider: POS_TableGroupProvider,
 		// public tableProvider: POS_TableProvider,
 		public contactProvider: CRM_ContactProvider,
+		public contactService: CRM_ContactService,
 		public staffProvider: HRM_StaffProvider,
 		// public sysConfigProvider: SYS_ConfigProvider, // Replaced by posService.systemConfig
 		public printerProvider: SYS_PrinterProvider,
@@ -330,11 +334,10 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 	private checkNetworkChange(data) {
 		if (data.status.connected) {
 			if (this.item.Id) {
-				this.pageProvider.commonService
-					.connect('GET', 'SALE/Order/CheckPOSModifiedDate', {
+				this.posService
+					.checkPOSModifiedDate({
 						IDOrder: this.item.Id,
 					})
-					.toPromise()
 					.then((lastModifiedDate) => {
 						if (lastModifiedDate > this.item.ModifiedDate) {
 							this.env.showMessage('Order information has changed, the order will be updated.', 'danger');
@@ -466,9 +469,8 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 		this.id = typeof this.id == 'string' ? parseInt(this.id) : this.id;
 
 		if (this.id) {
-			this.commonService
-				.connect('GET', 'SALE/Order/GetOrdersPOS', { Id: this.id })
-				.toPromise()
+			this.posService
+				.getOrdersPOS({ Id: this.id })
 				.then((result) => {
 					this.item = result;
 					this.loadedData(event);
@@ -635,9 +637,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 	}
 
 	private CheckPOSNewOrderLines() {
-		this.pageProvider.commonService
-			.connect('GET', 'SALE/Order/CheckPOSNewOrderLines/', this.query)
-			.toPromise()
+		this.posService.checkPOSNewOrderLines(this.query)
 			.then(async (results: any) => {
 				if (results) {
 					let orderNotification = this.notifications.filter(
@@ -1496,9 +1496,8 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 							cancelData.Type = 'POSOrder';
 							cancelData.Ids = [this.item.Id];
 
-							this.pageProvider.commonService
-								.connect('POST', 'SALE/Order/CancelOrders/', cancelData)
-								.toPromise()
+							this.posService
+								.cancelOrders(cancelData)
 								.then(() => {
 									if (publishEventCode) {
 										this.env.publishEvent({
@@ -1532,9 +1531,8 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 						if (this.submitAttempt == false) {
 							this.submitAttempt = true;
 
-							this.pageProvider.commonService
-								.connect('POST', 'SALE/Order/CancelReduceOrderLines/', cancelData)
-								.toPromise()
+							this.posService
+								.cancelReduceOrderLines(cancelData)
 								.then(() => {
 									if (publishEventCode) {
 										this.env.publishEvent({
@@ -2341,9 +2339,8 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 		const Debt = this.item.Debt;
 		let postDTO = { Id: this.item.Id, Code: 'Scheduled', Debt: Debt };
 
-		this.pageProvider.commonService
-			.connect('POST', 'SALE/Order/toggleBillStatus/', postDTO)
-			.toPromise()
+		this.posService
+			.toggleBillStatus(postDTO)
 			.then((savedItem: any) => {
 				this.refresh();
 			});
@@ -2357,9 +2354,8 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 			Code: 'TemporaryBill',
 			Debt: Debt,
 		};
-		this.pageProvider.commonService
-			.connect('POST', 'SALE/Order/toggleBillStatus/', postDTO)
-			.toPromise()
+		this.posService
+			.toggleBillStatus(postDTO)
 			.then((savedItem: any) => {
 				dog && console.log('getQRPayment', savedItem);
 				this.item.Status = 'TemporaryBill';
@@ -3065,11 +3061,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 
 	private getPayments() {
 		return new Promise((resolve, reject) => {
-			this.commonService
-				.connect('GET', 'BANK/IncomingPaymentDetail', {
-					IDSaleOrder: this.item.Id,
-				})
-				.toPromise()
+			this.incomingPaymentService.listBySaleOrder({ IDSaleOrder: this.item.Id })
 				.then((result: any) => {
 					const nextList = Array.isArray(result) ? result : [];
 					nextList.forEach((e) => {
@@ -3248,12 +3240,11 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 	}
 
 	applyDiscount() {
-		this.pageProvider.commonService
-			.connect('POST', 'SALE/Order/UpdatePosOrderDiscount/', {
+		this.posService
+			.updatePosOrderDiscount({
 				Id: this.item.Id,
 				Percent: this.Discount.Percent,
 			})
-			.toPromise()
 			.then((result) => {
 				this.env.showMessage('Saving completed!', 'success');
 				this.refresh();
@@ -3702,8 +3693,8 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 
 		try {
 			const items: any = await firstValueFrom(
-				this.commonService
-					.connect('GET', 'CRM/Contact/POSSearch', {
+				this.contactService
+					.posSearch({
 						Take: 20,
 						Skip: 0,
 						SkipMCP: true,
@@ -3751,7 +3742,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 
 		try {
 			const items: any = await firstValueFrom(
-				this.commonService.connect('GET', 'CRM/Contact/POSSearch', params).pipe(
+				this.contactService.posSearch(params).pipe(
 					catchError(() => of([])),
 					take(1)
 				)

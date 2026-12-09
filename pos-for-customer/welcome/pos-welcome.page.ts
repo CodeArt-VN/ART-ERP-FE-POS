@@ -1,3 +1,4 @@
+import { POSForCustomerService } from 'src/app/pages/POS/.services/pos-for-customer.service';
 import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { ActivatedRoute } from '@angular/router';
@@ -5,7 +6,6 @@ import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { Location } from '@angular/common';
 import { CommonService } from 'src/app/services/core/common.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 
 @Component({
 	selector: 'app-pos-welcome',
@@ -19,6 +19,7 @@ export class POSWelcomePage extends PageBase {
 	Table;
 	private serverReady: Promise<void>;
 	constructor(
+		public posForCustomerService: POSForCustomerService,
 		//public pageProvider: POS_TableProvider,
 
 		public modalController: ModalController,
@@ -223,13 +224,7 @@ export class POSWelcomePage extends PageBase {
 	matchOrder;
 	slidesElement: any;
 	getSliders(slides) {
-		let apiPath = {
-			method: 'GET',
-			url: function (id) {
-				return ApiSetting.apiDomain('POS/ForCustomer/Welcome/') + id;
-			},
-		};
-		this.serverReady.then(() => this.commonService.getAnItemOnServer(parseInt(this.idTable), '', apiPath)).then((result: any) => {
+		this.serverReady.then(() => this.posForCustomerService.welcome(+this.idTable)).then((result: any) => {
 			this.currentBranch = result.Branch;
 			this.env.branchList.push(this.currentBranch);
 			this.env.storage.app.selectedBranch = this.currentBranch.Id;
@@ -266,15 +261,7 @@ export class POSWelcomePage extends PageBase {
 		if (this.Table?.IsAllowMultipleOrder == true) {
 			this.navCtrl.navigateForward('/pos-customer-order/0/' + this.idTable);
 		} else {
-			let apiPath = {
-				method: 'GET',
-				url: function (id) {
-					return ApiSetting.apiDomain('POS/ForCustomer/OrderOfTable/') + id;
-				},
-			};
-			this.commonService
-				.connect(apiPath.method, apiPath.url(this.idTable), this.query)
-				.toPromise()
+			this.posForCustomerService.orderOfTable(+this.idTable, this.query)
 				.then((result) => {
 					if (result) {
 						this.navCtrl.navigateForward('/pos-customer-order/' + result + '/' + this.idTable);
@@ -286,16 +273,8 @@ export class POSWelcomePage extends PageBase {
 		}
 	}
 	private getTable() {
-		let apiPath = {
-			method: 'GET',
-			url: function (id) {
-				return ApiSetting.apiDomain('POS/ForCustomer/Table/') + id;
-			},
-		};
 		return new Promise((resolve, reject) => {
-			this.commonService
-				.connect(apiPath.method, apiPath.url(this.idTable), this.query)
-				.toPromise()
+			this.posForCustomerService.table(parseInt(this.idTable, 10), this.query)
 				.then((result: any) => {
 					resolve(result);
 				})

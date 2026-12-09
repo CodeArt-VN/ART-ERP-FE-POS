@@ -19,9 +19,9 @@ import { lib } from 'src/app/services/static/global-functions';
 import { dog } from 'src/environments/environment';
 import { POSCancelModalPage } from '../pos-cancel-modal/pos-cancel-modal.page';
 import { PromotionService } from 'src/app/services/custom/promotion.service';
-import { POSNotifyService } from '../_services/pos-notify.service';
-import { POSService } from '../_services/pos.service';
-import { POS_ShiftPService } from '../_services/pos-shift-service';
+import { POSNotifyService } from '../.services/pos-notify.service';
+import { POSService } from '../.services/pos.service';
+import { POS_ShiftPService } from '../.services/pos-shift.service';
 import { interval, startWith, Subject, Subscription, takeUntil } from 'rxjs';
 import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
 import { PaymentService } from 'src/app/modals/payment-modal/paymentService';
@@ -170,9 +170,8 @@ export class POSOrderPage extends PageBase {
 
 		if (this.pageProvider && !this.pageConfig.isEndOfData) {
 			if (event == 'search') {
-				this.commonService
-					.connect('GET', 'SALE/Order/POS_Order', this.query)
-					.toPromise()
+				this.posService
+					.readPosOrders(this.query)
 					.then((result: any) => {
 						if (result.length == 0) {
 							this.pageConfig.isEndOfData = true;
@@ -182,9 +181,8 @@ export class POSOrderPage extends PageBase {
 					});
 			} else {
 				this.query.Skip = this.items.length;
-				this.commonService
-					.connect('GET', 'SALE/Order/POS_Order', this.query)
-					.toPromise()
+				this.posService
+					.readPosOrders(this.query)
 					.then((result: any) => {
 						if (result.length == 0) {
 							this.pageConfig.isEndOfData = true;
@@ -286,9 +284,8 @@ export class POSOrderPage extends PageBase {
 	}
 
 	private CheckPOSNewOrderLines() {
-		this.pageProvider.commonService
-			.connect('GET', 'SALE/Order/CheckPOSNewOrderLines/', this.query)
-			.toPromise()
+		this.posService
+			.checkPOSNewOrderLines(this.query)
 			.then(async (results: any) => {
 				if (results) {
 					let orderNotification = this.notifications.filter(
@@ -508,9 +505,8 @@ export class POSOrderPage extends PageBase {
 						this.submitAttempt = true;
 						cancelData.Type = 'POSOrder';
 						cancelData.Ids = this.selectedItems.map((m) => m.Id);
-						this.pageProvider.commonService
-							.connect('POST', 'SALE/Order/CancelOrders/', cancelData)
-							.toPromise()
+						this.posService
+							.cancelOrders(cancelData)
 							.then(() => {
 								if (publishEventCode) {
 									this.env.publishEvent({
@@ -646,9 +642,8 @@ export class POSOrderPage extends PageBase {
 			})
 			.then((loading) => {
 				loading.present();
-				this.commonService
-					.connect('GET', 'SALE/Order/ExportPOSOrderList', this.query)
-					.toPromise()
+				this.posService
+					.exportPOSOrderList(this.query)
 					.then((response: any) => {
 						this.submitAttempt = false;
 						if (loading) loading.dismiss();

@@ -1,10 +1,12 @@
+import { POSForCustomerService } from 'src/app/pages/POS/.services/pos-for-customer.service';
 import { Component } from '@angular/core';
 import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { POS_MemoProvider } from 'src/app/services/static/services.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import {
+	POS_MemoProvider,
+} from 'src/app/services/static/services.service';
 import { CommonService } from 'src/app/services/core/common.service';
 
 @Component({
@@ -21,6 +23,7 @@ export class POSCustomerMemoModalPage extends PageBase {
 	memoList = [];
 
 	constructor(
+		public posForCustomerService: POSForCustomerService,
 		public env: EnvService,
 		public navCtrl: NavController,
 		public route: ActivatedRoute,
@@ -116,16 +119,8 @@ export class POSCustomerMemoModalPage extends PageBase {
 					if (!forceReload && data) {
 						resolve(data);
 					} else {
-						let apiPath = {
-							method: 'GET',
-							url: function () {
-								return ApiSetting.apiDomain('POS/ForCustomer/Memo');
-							},
-						};
 						Object.assign(this.query, { IDTable: 401 });
-						this.commonService
-							.connect(apiPath.method, apiPath.url(), this.query)
-							.toPromise()
+						this.posForCustomerService.memo(this.query)
 							.then((result: any) => {
 								this.env.setStorage('memoList' + this.env.selectedBranch, result);
 								resolve(result);

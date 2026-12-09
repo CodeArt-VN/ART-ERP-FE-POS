@@ -1,3 +1,4 @@
+import { POSForCustomerService } from 'src/app/pages/POS/.services/pos-for-customer.service';
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
@@ -6,7 +7,6 @@ import { EnvService } from 'src/app/services/core/env.service';
 import { FormBuilder, Validators, FormControl, FormArray, FormGroup } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { lib } from 'src/app/services/static/global-functions';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { environment } from 'src/environments/environment';
 import { POS_ForCustomerProvider } from 'src/app/services/custom/custom.service';
 import { POSCustomerMemoModalPage } from '../memo/pos-memo-modal.page';
@@ -51,6 +51,7 @@ export class POSCustomerOrderPage extends PageBase {
 	IsMyHandle = false;
 	OrdersOfTable;
 	constructor(
+		public posForCustomerService: POSForCustomerService,
 		public pageProvider: POS_ForCustomerProvider,
 		public env: EnvService,
 		public navCtrl: NavController,
@@ -158,11 +159,10 @@ export class POSCustomerOrderPage extends PageBase {
 	}
 
 	async checkIPConfig(event) {
-		this.pageProvider.commonService
-			.connect('GET', 'POS/ForCustomer/CheckIPCustomer', {
+		this.posForCustomerService
+			.checkIPCustomer({
 				IDBranch: this.Table.IDBranch,
 			})
-			.toPromise()
 			.then((resp: any) => {
 				if (resp['canEdit']) {
 					this.pageConfig.canEdit = true;
@@ -177,11 +177,10 @@ export class POSCustomerOrderPage extends PageBase {
 
 	private checkLastModifiedDate() {
 		if (this.item.Id && ['Merged', 'Splitted', 'Done'].indexOf(this.item.Status) == -1) {
-			this.pageProvider.commonService
-				.connect('GET', 'POS/ForCustomer/CheckPOSModifiedDate', {
+			this.posForCustomerService
+				.checkPOSModifiedDate({
 					IDOrder: this.item.Id,
 				})
-				.toPromise()
 				.then((lastModifiedDate) => {
 					let itemModifiedDateText = lib.dateFormat(this.item.ModifiedDate, 'yyyy-mm-dd') + ' ' + lib.dateFormat(this.item.ModifiedDate, 'hh:MM:ss');
 					let lastModifiedDateText = lib.dateFormat(lastModifiedDate, 'yyyy-mm-dd') + ' ' + lib.dateFormat(lastModifiedDate, 'hh:MM:ss');
@@ -837,25 +836,16 @@ export class POSCustomerOrderPage extends PageBase {
 	}
 
 	async reloadTable(IDTable) {
-		await this.commonService
-			.connect('GET', 'POS/ForCustomer/Table/' + IDTable, this.query)
-			.toPromise()
+		await this.posForCustomerService
+			.table(IDTable, this.query)
 			.then((result: any) => {
 				this.Table = result;
 			});
 	}
 
 	private getMenu() {
-		let apiPath = {
-			method: 'GET',
-			url: function () {
-				return ApiSetting.apiDomain('POS/ForCustomer/Menu');
-			},
-		};
 		return new Promise((resolve, reject) => {
-			this.commonService
-				.connect(apiPath.method, apiPath.url(), this.query)
-				.toPromise()
+			this.posForCustomerService.menu(this.query)
 				.then((resp: any) => {
 					let menuList = resp;
 					menuList.forEach((m: any) => {
@@ -874,16 +864,8 @@ export class POSCustomerOrderPage extends PageBase {
 	}
 
 	private getTable() {
-		let apiPath = {
-			method: 'GET',
-			url: function (id) {
-				return ApiSetting.apiDomain('POS/ForCustomer/Table/') + id;
-			},
-		};
 		return new Promise((resolve, reject) => {
-			this.commonService
-				.connect(apiPath.method, apiPath.url(this.idTable), this.query)
-				.toPromise()
+			this.posForCustomerService.table(this.idTable, this.query)
 				.then((result: any) => {
 					resolve(result);
 				})
@@ -894,16 +876,8 @@ export class POSCustomerOrderPage extends PageBase {
 	}
 
 	private getDeal() {
-		let apiPath = {
-			method: 'GET',
-			url: function () {
-				return ApiSetting.apiDomain('POS/ForCustomer/Deal');
-			},
-		};
 		return new Promise((resolve, reject) => {
-			this.commonService
-				.connect(apiPath.method, apiPath.url(), this.query)
-				.toPromise()
+			this.posForCustomerService.deal(this.query)
 				.then((result: any) => {
 					resolve(result);
 				})
@@ -914,16 +888,8 @@ export class POSCustomerOrderPage extends PageBase {
 	}
 
 	private getBranch(id) {
-		let apiPath = {
-			method: 'GET',
-			url: function (id) {
-				return ApiSetting.apiDomain('POS/ForCustomer/Branch/') + id;
-			},
-		};
 		return new Promise((resolve, reject) => {
-			this.commonService
-				.connect(apiPath.method, apiPath.url(id), this.query)
-				.toPromise()
+			this.posForCustomerService.branch(id, this.query)
 				.then((result: any) => {
 					this.Branch = result;
 					resolve(result);
@@ -1254,9 +1220,8 @@ export class POSCustomerOrderPage extends PageBase {
 				Name: this.Table.IDBranch,
 				Remark: 'khách hàng bàn ' + this.Table.Name + ' đã gọi món',
 			};
-			this.commonService
-				.connect('POST', 'POS/ForCustomer/CallStaff', ItemModel)
-				.toPromise()
+			this.posForCustomerService
+				.callStaff(ItemModel)
 				.then((result) => {
 					this.env.showMessage('Ordered', 'success');
 				})
@@ -1276,9 +1241,8 @@ export class POSCustomerOrderPage extends PageBase {
 				Name: this.Table.IDBranch,
 				Remark: 'khách hàng bàn ' + this.Table.Name + ' yêu cầu tính tiền',
 			};
-			this.commonService
-				.connect('POST', 'POS/ForCustomer/CallStaff', ItemModel)
-				.toPromise()
+			this.posForCustomerService
+				.callStaff(ItemModel)
 				.then((result) => {
 					this.env.showMessage('Asked for the bill', 'success');
 				})
@@ -1298,9 +1262,8 @@ export class POSCustomerOrderPage extends PageBase {
 				Name: this.Table.IDBranch,
 				Remark: 'khách hàng bàn ' + this.Table.Name + ' yêu cầu phục vụ',
 			};
-			this.commonService
-				.connect('POST', 'POS/ForCustomer/CallStaff', ItemModel)
-				.toPromise()
+			this.posForCustomerService
+				.callStaff(ItemModel)
 				.then((result) => {
 					this.env.showMessage('Served', 'success');
 				})
@@ -1364,9 +1327,8 @@ export class POSCustomerOrderPage extends PageBase {
 		const Debt = this.item.Debt;
 		let postDTO = { Id: this.item.Id, Code: 'Scheduled', Debt: Debt };
 
-		this.pageProvider.commonService
-			.connect('POST', 'POS/ForCustomer/toggleBillStatus/', postDTO)
-			.toPromise()
+		this.posForCustomerService
+			.toggleBillStatus(postDTO)
 			.then((savedItem: any) => {
 				this.refresh();
 			})
@@ -1390,9 +1352,8 @@ export class POSCustomerOrderPage extends PageBase {
 				Debt: Debt,
 			};
 
-			this.pageProvider.commonService
-				.connect('POST', 'POS/ForCustomer/toggleBillStatus/', postDTO)
-				.toPromise()
+			this.posForCustomerService
+				.toggleBillStatus(postDTO)
 				.then((savedItem: any) => {
 					this.applyTemporaryBillStatus(savedItem);
 				})
@@ -1437,15 +1398,7 @@ export class POSCustomerOrderPage extends PageBase {
 	}
 
 	async checkOrderOfTable(IDTable) {
-		let apiPath = {
-			method: 'GET',
-			url: function (id) {
-				return ApiSetting.apiDomain('POS/ForCustomer/OrderOfTable/') + id;
-			},
-		};
-		await this.commonService
-			.connect(apiPath.method, apiPath.url(IDTable), this.query)
-			.toPromise()
+		await this.posForCustomerService.orderOfTable(IDTable, this.query)
 			.then((result) => {
 				if (result) {
 					this.id = result;
@@ -1456,9 +1409,8 @@ export class POSCustomerOrderPage extends PageBase {
 			.catch((err) => {});
 	}
 	async getOrdersOfTable(IDTable) {
-		await this.commonService
-			.connect('GET', 'POS/ForCustomer/OrdersOfTable/' + IDTable, null)
-			.toPromise()
+		await this.posForCustomerService
+			.getOrdersOfTable(IDTable)
 			.then((result) => {
 				if (result) {
 					this.OrdersOfTable = result;
@@ -1486,18 +1438,16 @@ export class POSCustomerOrderPage extends PageBase {
 	}
 
 	async getChildrenOrder(IDParent) {
-		await this.commonService
-			.connect('GET', 'POS/ForCustomer/ChildrenOrder/' + IDParent, null)
-			.toPromise()
+		await this.posForCustomerService
+			.getChildrenOrder(IDParent)
 			.then((result) => {
 				this.childrenOrders = result;
 			})
 			.catch((err) => {});
 	}
 	async getParentOrder(IDParent) {
-		await this.commonService
-			.connect('GET', 'POS/ForCustomer/ParentOrder/' + IDParent, null)
-			.toPromise()
+		await this.posForCustomerService
+			.getParentOrder(IDParent)
 			.then((result) => {
 				this.parentOrder = result;
 				console.log(this.parentOrder);

@@ -1,14 +1,17 @@
+import { POSForCustomerService } from 'src/app/pages/POS/.services/pos-for-customer.service';
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { BANK_IncomingPaymentDetailProvider, BANK_IncomingPaymentProvider } from 'src/app/services/static/services.service';
+import {
+	BANK_IncomingPaymentDetailProvider,
+	BANK_IncomingPaymentProvider,
+} from 'src/app/services/static/services.service';
 import { FormBuilder } from '@angular/forms';
 import { lib } from 'src/app/services/static/global-functions';
 import { CommonService } from 'src/app/services/core/common.service';
 import { environment } from 'src/environments/environment';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 
 @Component({
 	selector: 'app-posforcustomer-payment-modal',
@@ -24,6 +27,7 @@ export class POSForCustomerPaymentModalPage extends PageBase {
 	typeList;
 	payments;
 	constructor(
+		public posForCustomerService: POSForCustomerService,
 		public IncomingPaymentProvider: BANK_IncomingPaymentProvider,
 		public commonService: CommonService,
 
@@ -68,12 +72,6 @@ export class POSForCustomerPaymentModalPage extends PageBase {
 			});
 	}
 	private getPayment() {
-		let apiPath = {
-			method: 'GET',
-			url: function () {
-				return ApiSetting.apiDomain('POS/ForCustomer/Payment');
-			},
-		};
 		return new Promise((resolve, reject) => {
 			Object.assign(this.query, {
 				SortBy: '[Id_desc]',
@@ -81,9 +79,7 @@ export class POSForCustomerPaymentModalPage extends PageBase {
 				IDSaleOrder: this.item.Id,
 				IsDeleted: false,
 			});
-			this.commonService
-				.connect(apiPath.method, apiPath.url(), this.query)
-				.toPromise()
+			this.posForCustomerService.payment(this.query)
 				.then((result: any) => {
 					resolve(result);
 				})

@@ -14,7 +14,7 @@ import {
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { lib } from 'src/app/services/static/global-functions';
 import { printData, PrintingService } from 'src/app/services/util/printing.service';
-import { POSService } from '../_services/pos.service';
+import { POSService } from '../.services/pos.service';
 
 @Component({
 	selector: 'app-pos-shift-detail',

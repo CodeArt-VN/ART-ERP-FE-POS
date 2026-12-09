@@ -7,7 +7,7 @@ import {
 } from 'src/app/services/static/services.service';
 import { EnvService } from 'src/app/services/core/env.service';
 import { CommonService } from 'src/app/services/core/common.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { PR_ProgramService } from '../../PR/.services/pr-program.service';
 
 @Injectable({
     providedIn: 'root'
@@ -26,6 +26,7 @@ export class POSDiscountService {
     constructor(
         private orderProvider: SALE_OrderProvider,
         private programProvider: PR_ProgramProvider,
+        private programService: PR_ProgramService,
         private orderDeductionProvider: SALE_OrderDeductionProvider,
         private env: EnvService,
         private commonService: CommonService
@@ -128,18 +129,11 @@ export class POSDiscountService {
      */
     async deleteVoucher(program: any, orderId: number): Promise<boolean> {
         try {
-            const apiPath = {
-                method: 'POST',
-                url: () => ApiSetting.apiDomain('PR/Program/DeleteVoucher/')
-            };
-
-            await this.programProvider.commonService
-                .connect(apiPath.method, apiPath.url(), {
+            await this.programService.deleteVoucher({
                     IDProgram: program.Id,
                     IDSaleOrder: orderId,
                     IDDeduction: program.IDDeduction,
-                })
-                .toPromise();
+                });
             
             return true;
         } catch (error) {
