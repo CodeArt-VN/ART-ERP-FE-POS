@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { CRM_AttendanceProvider } from 'src/app/services/static/services.service';
@@ -10,6 +10,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-pos-booking',
 	templateUrl: 'pos-booking.page.html',
 	styleUrls: ['pos-booking.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PosBookingPage extends PageBase {

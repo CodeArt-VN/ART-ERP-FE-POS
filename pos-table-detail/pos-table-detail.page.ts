@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController, NavParams, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController, NavParams, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -13,11 +13,12 @@ import { environment } from 'src/environments/environment';
 	selector: 'app-pos-table-detail',
 	templateUrl: './pos-table-detail.page.html',
 	styleUrls: ['./pos-table-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSTableDetailPage extends PageBase {
 	tableGroupList = [];
-	customerOrderUrl  = '';
+	customerOrderUrl = '';
 	constructor(
 		public pageProvider: POS_TableProvider,
 		public tableGroupProvider: POS_TableGroupProvider,

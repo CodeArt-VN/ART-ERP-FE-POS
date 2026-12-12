@@ -1,7 +1,7 @@
 import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
 import { BANK_IncomingPaymentService } from 'src/app/pages/ACCOUNTANT/.services/bank-incoming-payment.service';
-import { Component, ChangeDetectorRef, Input } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -25,6 +25,7 @@ import { BANK_IncomingPaymentDetailService } from 'src/app/pages/ACCOUNTANT/.ser
 	selector: 'app-pos-split-modal',
 	templateUrl: './pos-split-modal.page.html',
 	styleUrls: ['./pos-split-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSSplitModalPage extends PageBase {
@@ -395,7 +396,7 @@ export class POSSplitModalPage extends PageBase {
 		}
 		this.checkValid();
 	}
-	checkTableStatus(o) { }
+	checkTableStatus(o) {}
 
 	segmentView = 's1';
 	segmentChanged(ev: any) {
@@ -463,7 +464,7 @@ export class POSSplitModalPage extends PageBase {
 		const editingIdx = splitDetails.indexOf(editingRow);
 		const previousValue = this.toQuantity(editingRow._previousQuantity);
 		const rawNextValue = this.POSAllowDecimalQuantity ? this.toQuantity(editingRow[prop]) : Math.floor(this.toQuantity(editingRow[prop]));
-		const nextValue = this.roundQuantity(Math.max(0, Math.min(rawNextValue, maxValue)));// clamp value
+		const nextValue = this.roundQuantity(Math.max(0, Math.min(rawNextValue, maxValue))); // clamp value
 		const delta = this.roundQuantity(nextValue - previousValue); // change difference
 
 		editingRow[prop] = nextValue;
@@ -481,7 +482,7 @@ export class POSSplitModalPage extends PageBase {
 				needed = this.roundQuantity(needed - deducted);
 			}
 			if (needed > 0) {
-				editingRow[prop] = this.roundQuantity(nextValue - needed);  // rollback excess
+				editingRow[prop] = this.roundQuantity(nextValue - needed); // rollback excess
 			}
 		}
 
@@ -491,16 +492,16 @@ export class POSSplitModalPage extends PageBase {
 
 			if (firstRow === editingRow) {
 				if (splitDetails.length > 1) {
-					const nextRow = splitDetails[1];  // next row
+					const nextRow = splitDetails[1]; // next row
 					nextRow[prop] = this.roundQuantity(this.toQuantity(nextRow[prop]) + returned); // give next row
 				}
 			} else {
-				firstRow[prop] = this.roundQuantity(this.toQuantity(firstRow[prop]) + returned);  // return to remainder
+				firstRow[prop] = this.roundQuantity(this.toQuantity(firstRow[prop]) + returned); // return to remainder
 			}
 		}
 
 		this.remainderForItem(originalRow); // recalc remainder
-		editingRow._previousQuantity = this.toQuantity(editingRow[prop]);  // update previous
+		editingRow._previousQuantity = this.toQuantity(editingRow[prop]); // update previous
 		this.checkValid();
 	}
 
@@ -545,12 +546,11 @@ export class POSSplitModalPage extends PageBase {
 			return true;
 		}
 
-		const target = this.item.SplitedOrders
-			.map((order, index) => ({
-				order,
-				index,
-				total: this.getPayableAmountForSplit(index),
-			}))
+		const target = this.item.SplitedOrders.map((order, index) => ({
+			order,
+			index,
+			total: this.getPayableAmountForSplit(index),
+		}))
 			.filter((x) => x.total >= this.paymentReceived)
 			.sort((a, b) => a.total - b.total)[0];
 
@@ -649,7 +649,7 @@ export class POSSplitModalPage extends PageBase {
 						this.env.showMessage('Saving completed!', 'success');
 						this.submitAttempt = false;
 						this.closeModalView();
-						
+
 						resolve(true);
 					})
 					.catch((err) => {
@@ -673,12 +673,12 @@ export class POSSplitModalPage extends PageBase {
 
 		const splitDetails = originalItem.splitDetail; // all rows
 		const remainderRow = splitDetails[0]; // remainder holder
-		const originalQty = this.toQuantity(originalItem.Quantity);  // total quantity
+		const originalQty = this.toQuantity(originalItem.Quantity); // total quantity
 		const editableRows = splitDetails.slice(1); // user rows
-		const allocatedQty = editableRows.reduce((sum, row) => sum + this.toQuantity(row.Quantity), 0);  // sum allocated
+		const allocatedQty = editableRows.reduce((sum, row) => sum + this.toQuantity(row.Quantity), 0); // sum allocated
 
-		remainderRow.Quantity = this.roundQuantity(Math.max(0, originalQty - allocatedQty));  // remaining quantity
-		this.linePropsByQuantity(originalItem, splitDetails);  // recalc props
+		remainderRow.Quantity = this.roundQuantity(Math.max(0, originalQty - allocatedQty)); // remaining quantity
+		this.linePropsByQuantity(originalItem, splitDetails); // recalc props
 	}
 
 	linePropsByQuantity(originalItem, splitDetails) {
@@ -691,16 +691,16 @@ export class POSSplitModalPage extends PageBase {
 
 			// Allocate split rows first, then assign the remaining value to the original row.
 			for (let idx = 1; idx < splitDetails.length; idx++) {
-				const line = splitDetails[idx];  // current line
+				const line = splitDetails[idx]; // current line
 				if (quantityTotal > 0 && totalProp > 0) {
 					const splitValue =
 						prop == 'ShippedQuantity'
 							? this.roundQuantity((totalProp * this.toQuantity(line.Quantity)) / quantityTotal)
-							: Math.round((totalProp * this.toQuantity(line.Quantity)) / quantityTotal);  // proportional split
+							: Math.round((totalProp * this.toQuantity(line.Quantity)) / quantityTotal); // proportional split
 					line[prop] = Math.min(splitValue, Math.max(0, this.roundQuantity(totalProp - allocated)));
 					allocated += line[prop];
 				} else {
-					line[prop] = 0; // fallback 
+					line[prop] = 0; // fallback
 				}
 			}
 			// set Original bill
@@ -737,7 +737,7 @@ export class POSSplitModalPage extends PageBase {
 			}, 0)
 		);
 	}
-	
+
 	getTotalAmountForSplit(jdx: number): number {
 		if (!this.items) return 0;
 		return this.items.reduce((sum, item) => {
@@ -777,15 +777,15 @@ export class POSSplitModalPage extends PageBase {
 		return priorities
 			.sort((a, b) => {
 				if (editingIdx !== 0) {
-					if (a.idx === 0) return -1;  // prioritize remainder
-					if (b.idx === 0) return 1;  // deprioritize others
+					if (a.idx === 0) return -1; // prioritize remainder
+					if (b.idx === 0) return 1; // deprioritize others
 				}
 
 				const seqA = parseInt(a.row?._quantityEditSeq) || 0;
 				const seqB = parseInt(b.row?._quantityEditSeq) || 0;
 				if (seqA !== seqB) {
-					if (seqA === 0) return 1;  // never edited last
-					if (seqB === 0) return -1;  // edited first
+					if (seqA === 0) return 1; // never edited last
+					if (seqB === 0) return -1; // edited first
 					return seqA - seqB; // earlier first
 				}
 
@@ -800,20 +800,18 @@ export class POSSplitModalPage extends PageBase {
 	}
 
 	private getPaymentReceived(IDSaleOrder) {
-		return this.incomingPaymentDetailService
-			.readBySaleOrder({ IDSaleOrder })
-			.then((result: any) => {
-				const paymentList = Array.isArray(result) ? result : [];
-				const paidAmount = paymentList
-					.filter((x) => x.IncomingPayment?.Status == 'Success' && x.IncomingPayment?.IsRefundTransaction == false)
-					.map((x) => parseFloat(x.Amount) || 0)
-					.reduce((a, b) => a + b, 0);
-				const refundAmount = paymentList
-					.filter((x) => (x.IncomingPayment?.Status == 'Success' || x.IncomingPayment?.Status == 'Processing') && x.IncomingPayment?.IsRefundTransaction == true)
-					.map((x) => parseFloat(x.Amount) || 0)
-					.reduce((a, b) => a + b, 0);
+		return this.incomingPaymentDetailService.readBySaleOrder({ IDSaleOrder }).then((result: any) => {
+			const paymentList = Array.isArray(result) ? result : [];
+			const paidAmount = paymentList
+				.filter((x) => x.IncomingPayment?.Status == 'Success' && x.IncomingPayment?.IsRefundTransaction == false)
+				.map((x) => parseFloat(x.Amount) || 0)
+				.reduce((a, b) => a + b, 0);
+			const refundAmount = paymentList
+				.filter((x) => (x.IncomingPayment?.Status == 'Success' || x.IncomingPayment?.Status == 'Processing') && x.IncomingPayment?.IsRefundTransaction == true)
+				.map((x) => parseFloat(x.Amount) || 0)
+				.reduce((a, b) => a + b, 0);
 
-				return Math.max(0, paidAmount - refundAmount);
-			});
+			return Math.max(0, paidAmount - refundAmount);
+		});
 	}
 }

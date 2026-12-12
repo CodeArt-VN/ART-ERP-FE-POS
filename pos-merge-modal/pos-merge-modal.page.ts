@@ -1,13 +1,11 @@
 import { BANK_IncomingPaymentService } from 'src/app/pages/ACCOUNTANT/.services/bank-incoming-payment.service';
-import { Component, ChangeDetectorRef, Input } from '@angular/core';
+import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	CRM_ContactProvider,
-} from 'src/app/services/static/services.service';
+import { CRM_ContactProvider } from 'src/app/services/static/services.service';
 import { BANK_IncomingPaymentDetailService } from 'src/app/pages/ACCOUNTANT/.services/bank-incoming-payment-detail.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { NgSelectConfig } from '@ng-select/ng-select';
@@ -18,6 +16,7 @@ import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators
 	selector: 'app-pos-merge-modal',
 	templateUrl: './pos-merge-modal.page.html',
 	styleUrls: ['./pos-merge-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSMergeModalPage extends PageBase {
@@ -141,8 +140,6 @@ export class POSMergeModalPage extends PageBase {
 	}
 
 	mergeSaleOrders() {
-		
-
 		return new Promise((resolve, reject) => {
 			if (!this.item.Ids.length || !this.item.IDContact) {
 				this.env.showMessage('Please check the invoice to combine and select customer', 'warning');
@@ -154,7 +151,8 @@ export class POSMergeModalPage extends PageBase {
 				if (!this.item.IDBranch) {
 					this.item.IDBranch = this.env.selectedBranch;
 				}
-				this.pageProvider.mergeOrders(this.item)
+				this.pageProvider
+					.mergeOrders(this.item)
 					.then((savedItem: any) => {
 						this.env.showMessage('Saving completed!', 'success');
 						resolve(savedItem.Id);
@@ -212,21 +210,19 @@ export class POSMergeModalPage extends PageBase {
 	}
 
 	private getPaymentReceived(IDSaleOrder) {
-		return this.incomingPaymentDetailService
-			.readBySaleOrder({ IDSaleOrder })
-			.then((result: any) => {
-				const paymentList = Array.isArray(result) ? result : [];
-				const paidAmount = paymentList
-					.filter((x) => x.IncomingPayment?.Status == 'Success' && x.IncomingPayment?.IsRefundTransaction == false)
-					.map((x) => parseFloat(x.Amount) || 0)
-					.reduce((a, b) => a + b, 0);
-				const refundAmount = paymentList
-					.filter((x) => (x.IncomingPayment?.Status == 'Success' || x.IncomingPayment?.Status == 'Processing') && x.IncomingPayment?.IsRefundTransaction == true)
-					.map((x) => parseFloat(x.Amount) || 0)
-					.reduce((a, b) => a + b, 0);
+		return this.incomingPaymentDetailService.readBySaleOrder({ IDSaleOrder }).then((result: any) => {
+			const paymentList = Array.isArray(result) ? result : [];
+			const paidAmount = paymentList
+				.filter((x) => x.IncomingPayment?.Status == 'Success' && x.IncomingPayment?.IsRefundTransaction == false)
+				.map((x) => parseFloat(x.Amount) || 0)
+				.reduce((a, b) => a + b, 0);
+			const refundAmount = paymentList
+				.filter((x) => (x.IncomingPayment?.Status == 'Success' || x.IncomingPayment?.Status == 'Processing') && x.IncomingPayment?.IsRefundTransaction == true)
+				.map((x) => parseFloat(x.Amount) || 0)
+				.reduce((a, b) => a + b, 0);
 
-				return Math.max(0, paidAmount - refundAmount);
-			});
+			return Math.max(0, paidAmount - refundAmount);
+		});
 	}
 
 	closeModalView() {

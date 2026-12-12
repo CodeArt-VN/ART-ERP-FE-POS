@@ -20,6 +20,7 @@
 			<ion-item [color]="selectedGroupType == 'All'? 'primary': '' " button detail="true" lines="full" class="clickable" (click)="loadGroupType('All')">
 				<ion-label class="ion-text-wrap"> {{'All' | translate}} </ion-label>
 			</ion-item>
+			@for (g of GroupType; track g) {
 			<ion-item
 				[hidden]="(g == null) || (g == '')"
 				[color]="g == selectedGroupType? 'primary': '' "
@@ -27,20 +28,22 @@
 				detail="true"
 				lines="full"
 				class="clickable"
-				*ngFor="let g of GroupType"
 				(click)="loadGroupType(g)"
 			>
 				<ion-label class="ion-text-wrap"> {{g}} </ion-label>
 			</ion-item>
+			}
 		</ion-list>
 	</ion-fab>
 
 	<div class="main-view">
 		<ion-grid>
 			<ion-row class="card-list">
-				<ion-col size="auto" size-sm="auto" size-md="auto" class="memo-holder" *ngFor="let q of memoList" (click)="addRemark(q.Name)">
+				@for (q of memoList; track q) {
+				<ion-col size="auto" size-sm="auto" size-md="auto" class="memo-holder" (click)="addRemark(q.Name)">
 					<ion-card [ngClass]="{selected:  (Remark?.indexOf(' '+q.Name) != -1) && (Remark != null)}"> {{q.Name}} </ion-card>
 				</ion-col>
+				}
 			</ion-row>
 		</ion-grid>
 		<div class="sticky-btn">
@@ -67,8 +70,11 @@
 
 		<div slot="end">
 			<ion-button fill="outline" color="warning" (click)="closeModal()"> {{'Cancel' | translate}} </ion-button>
-			<ion-button *ngIf="!item._Locked" [strong]="true" [disabled]="submitAttempt" (click)="dismiss(true)"> {{'Apply' | translate}} </ion-button>
-			<ion-button *ngIf="!item._Locked" fill="outline" [disabled]="submitAttempt" (click)="Remark = null;" color="danger"> {{'Delete all' | translate}} </ion-button>
+			@if (!item._Locked) {
+			<ion-button [strong]="true" [disabled]="submitAttempt" (click)="dismiss(true)"> {{'Apply' | translate}} </ion-button>
+			} @if (!item._Locked) {
+			<ion-button fill="outline" [disabled]="submitAttempt" (click)="Remark = null;" color="danger"> {{'Delete all' | translate}} </ion-button>
+			}
 		</div>
 	</ion-toolbar>
 </ion-footer>

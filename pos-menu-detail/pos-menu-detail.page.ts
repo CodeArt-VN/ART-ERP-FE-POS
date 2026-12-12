@@ -1,6 +1,6 @@
 import { POS_MenuService } from 'src/app/pages/POS/.services/pos-menu.service';
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -13,6 +13,7 @@ import { environment } from 'src/environments/environment';
 	selector: 'app-pos-menu-detail',
 	templateUrl: './pos-menu-detail.page.html',
 	styleUrls: ['./pos-menu-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSMenuDetailPage extends PageBase {
@@ -167,7 +168,7 @@ export class POSMenuDetailPage extends PageBase {
 			IDItem: [line?.IDItem, Validators.required],
 			IDKitchen: [line?.IDKitchen],
 			IDKitchens: [line?.IDKitchens],
-			IDKitchenArray: [line?.IDKitchens ?[].concat(JSON.parse(line.IDKitchens)):[]],
+			IDKitchenArray: [line?.IDKitchens ? [].concat(JSON.parse(line.IDKitchens)) : []],
 
 			Sort: [line?.Sort],
 			IsChecked: [false],
@@ -183,50 +184,49 @@ export class POSMenuDetailPage extends PageBase {
 	toogleKitchenSet(group, kit?) {
 		// let data = this.menuDetailList.find((d) => d.IDItem == item.Id);
 		let ids = group.value.IDKitchenArray;
-		if(ids.includes(kit?.Id)){
-			ids = ids.filter(d=> d != kit?.Id);
-		}
-		else ids.push(kit?.Id);
+		if (ids.includes(kit?.Id)) {
+			ids = ids.filter((d) => d != kit?.Id);
+		} else ids.push(kit?.Id);
 		group.controls.IDKitchenArray.setValue(ids);
 		group.controls.IDKitchens.setValue(JSON.stringify(ids));
 		group.controls.IDKitchens.markAsDirty();
 		this.saveChange2();
 	}
-	isHaveKitchen(g,id){
+	isHaveKitchen(g, id) {
 		return g.value.IDKitchenArray.includes(id);
 	}
 
-    toggleKitchenAll(kit) {
-        const groups = <FormArray>this.formGroup.controls.Lines;
-        if (!groups || groups.length === 0) return;
+	toggleKitchenAll(kit) {
+		const groups = <FormArray>this.formGroup.controls.Lines;
+		if (!groups || groups.length === 0) return;
 
-        const isAllIncluded = groups.controls.every((g) => {
-            const arr = Array.isArray(g.value.IDKitchenArray) ? g.value.IDKitchenArray : [];
-            return arr.includes(kit?.Id);
-        });
+		const isAllIncluded = groups.controls.every((g) => {
+			const arr = Array.isArray(g.value.IDKitchenArray) ? g.value.IDKitchenArray : [];
+			return arr.includes(kit?.Id);
+		});
 
-        groups.controls.forEach((g) => {
-            let ids = Array.isArray(g.value.IDKitchenArray) ? g.value.IDKitchenArray.slice() : [];
-            if (isAllIncluded) {
-                ids = ids.filter((id) => id != kit?.Id);
-            } else {
-                if (!ids.includes(kit?.Id)) ids.push(kit?.Id);
-            }
-            g.get('IDKitchenArray').setValue(ids);
-            g.get('IDKitchens').setValue(JSON.stringify(ids));
-            g.get('IDKitchens').markAsDirty();
-        });
-        this.saveChange2();
-    }
+		groups.controls.forEach((g) => {
+			let ids = Array.isArray(g.value.IDKitchenArray) ? g.value.IDKitchenArray.slice() : [];
+			if (isAllIncluded) {
+				ids = ids.filter((id) => id != kit?.Id);
+			} else {
+				if (!ids.includes(kit?.Id)) ids.push(kit?.Id);
+			}
+			g.get('IDKitchenArray').setValue(ids);
+			g.get('IDKitchens').setValue(JSON.stringify(ids));
+			g.get('IDKitchens').markAsDirty();
+		});
+		this.saveChange2();
+	}
 
-    isKitcheChecked(kit) {
-        const groups = <FormArray>this.formGroup.controls.Lines;
-        if (!groups || groups.length === 0) return false;
-        return groups.controls.every((g) => {
-            const arr = Array.isArray(g.value.IDKitchenArray) ? g.value.IDKitchenArray : [];
-            return arr.includes(kit?.Id);
-        });
-    }
+	isKitcheChecked(kit) {
+		const groups = <FormArray>this.formGroup.controls.Lines;
+		if (!groups || groups.length === 0) return false;
+		return groups.controls.every((g) => {
+			const arr = Array.isArray(g.value.IDKitchenArray) ? g.value.IDKitchenArray : [];
+			return arr.includes(kit?.Id);
+		});
+	}
 
 	lock(g) {
 		let groups = <FormArray>this.formGroup.controls.Lines;

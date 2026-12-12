@@ -1,13 +1,10 @@
-import { Component, ChangeDetectorRef, Input } from '@angular/core';
+import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	CRM_ContactProvider,
-	POS_TableProvider,
-} from 'src/app/services/static/services.service';
+import { CRM_ContactProvider, POS_TableProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
@@ -17,6 +14,7 @@ import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators
 	selector: 'app-pos-change-table-modal',
 	templateUrl: './pos-change-table-modal.page.html',
 	styleUrls: ['./pos-change-table-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSChangeTableModalPage extends PageBase {
@@ -296,8 +294,6 @@ export class POSChangeTableModalPage extends PageBase {
 	}
 
 	mergeSaleOrders() {
-		
-
 		return new Promise((resolve, reject) => {
 			if (!this.item.Ids.length || !this.item.IDContact) {
 				this.env.showMessage('Please check the invoice to combine and select customer', 'warning');
@@ -310,7 +306,8 @@ export class POSChangeTableModalPage extends PageBase {
 				this.item.Type = 'POSOrder';
 				this.item.Status = 'New';
 				this.item.IDTable = this.newTable.Id;
-				this.pageProvider.mergePosOrders(this.item)
+				this.pageProvider
+					.mergePosOrders(this.item)
 					.then((savedItem: any) => {
 						this.env.showMessage('Saving completed!', 'success');
 						resolve(savedItem.Id);

@@ -13,114 +13,116 @@
 	<div class="row-full shadow full-screen">
 		<ion-list class="combo-list">
 			<!-- Lặp qua các group -->
-			<div *ngFor="let g of item?._item.Groups" class="group-container">
+			@for (g of item?._item.Groups; track g) {
+			<div class="group-container">
 				<!-- GROUP HEADER -->
 				<div class="group-header-row">
 					<div class="group-title">{{ g.Name }} &nbsp;</div>
 					<div class="group-info">
-						<ion-icon *ngIf="!validateGroup(g)" name="alert-circle-outline" color="danger"> </ion-icon>
+						@if (!validateGroup(g)) {
+						<ion-icon name="alert-circle-outline" color="danger"> </ion-icon>
+						}
 						<ion-text color="danger"> {{g.Message }}</ion-text>
 					</div>
 				</div>
-
 				<!-- GROUP ITEMS -->
 				<div class="group-box">
 					<!-- MULTI SELECT -->
-					<ng-container *ngIf="g.AllowMultiple">
-						<ion-item *ngFor="let i of g.Items" class="combo-item" lines="none">
-							<ion-checkbox
-								labelPlacement="end"
-								slot="start"
-								[checked]="isSelected(g, i)"
-								[disabled]="!canEdit ||disableCheckbox(g, i)"
-								(ionChange)="toggleItem(g, i)"
-							>
+					@if (g.AllowMultiple) { @for (i of g.Items; track i) {
+					<ion-item class="combo-item" lines="none">
+						<ion-checkbox labelPlacement="end" slot="start" [checked]="isSelected(g, i)" [disabled]="!canEdit ||disableCheckbox(g, i)" (ionChange)="toggleItem(g, i)">
+							<ion-label class="item-info">
+								<div class="item-row">
+									<div>{{i._Item.Name}}</div>
+									<!-- QUANTITY BOX -->
+								</div>
+								<div class="item-sub">
+									<span class="uom">{{ i._UoM?.Name }}</span>
+									@if (i.ExtraPrice > 0) {
+									<span class="price">+{{ i.ExtraPrice | number:'1.0-0' }}</span>
+									}
+								</div>
+							</ion-label>
+						</ion-checkbox>
+						@if (isSelected(g, i)) {
+						<div class="qty-box">
+							<ion-button (click)="decQty(i, g)" [disabled]="!canEdit" fill="clear">
+								<ion-icon name="remove-circle-outline"></ion-icon>
+							</ion-button>
+							<span>{{ selectedItems[g.Id][i.IDUoM] }}</span>
+							<ion-button fill="clear" (click)="incQty(i, g)" [disabled]="!canIncrease(i,g)">
+								<ion-icon name="add-circle-outline"></ion-icon>
+							</ion-button>
+						</div>
+						}
+					</ion-item>
+					} }
+					<!-- SINGLE SELECT -->
+					<!-- <ng-container *ngIf="!g.AllowMultiple">
+            <ion-item *ngFor="let i of g.Items" class="combo-item" lines="none">
+              <ion-checkbox [disabled]="!canEdit" slot="start" [checked]="isSelected(g, i)" (ionChange)="onCheckboxChangeSingle(g, i, $event)"></ion-checkbox>
+              <ion-label class="item-info">
+                <div class="item-row">
+                  <div class="item-name">{{ i._Item.Name }}&nbsp;<span *ngIf="i.MaxQuantity" class="tagCustom warn">Max: {{i.MaxQuantity}}</span></div>
+                  <div class="qty-box" *ngIf="isSelected(g, i)">
+                    <ion-icon
+                      *ngIf="canEdit && !(g.IsRequired && !g.AllowMultiple && selectedItems[g.Id][i.IDUoM] == i.MaxQuantity)"
+                      name="remove-circle-outline"
+                      (click)="decQty(i, g)"
+                    ></ion-icon>
+                    <span>{{ selectedItems[g.Id][i.IDUoM] }}</span>
+                    <ion-icon
+											*ngIf="canEdit && (i.MaxQuantity == null || selectedItems[g.Id][i.IDUoM] < i.MaxQuantity) 
+							&& (g.MaxQuantity == null || getGroupTotalQty(g) < g.MaxQuantity)"
+											name="add-circle-outline"
+                      (click)="incQty(i, g)"
+                    ></ion-icon>
+                  </div>
+                </div>
+                <div class="item-sub">
+                  <span class="uom">{{ i._UoM?.Name }}</span>
+                  <span class="price" *ngIf="i.ExtraPrice > 0">+{{ i.ExtraPrice | number:'1.0-0' }}</span>
+                </div>
+              </ion-label>
+            </ion-item>
+          </ng-container> -->
+					@if (!g.AllowMultiple) {
+					<ion-radio-group [value]="getSelectedSingle(g)" (ionChange)="onRadioChange(g, $event)">
+						@for (i of g.Items; track i) {
+						<ion-item class="combo-item" lines="none">
+							<ion-radio labelPlacement="end" slot="start" [value]="i.IDUoM">
 								<ion-label class="item-info">
 									<div class="item-row">
-										<div>{{i._Item.Name}}</div>
+										<div class="item-name">{{i._Item.Name }}</div>
 										<!-- QUANTITY BOX -->
 									</div>
 									<div class="item-sub">
 										<span class="uom">{{ i._UoM?.Name }}</span>
-										<span class="price" *ngIf="i.ExtraPrice > 0">+{{ i.ExtraPrice | number:'1.0-0' }}</span>
+										@if (i.ExtraPrice > 0) {
+										<span class="price">+{{ i.ExtraPrice | number:'1.0-0' }}</span>
+										}
 									</div>
 								</ion-label>
-							</ion-checkbox>
-							<div class="qty-box" *ngIf="isSelected(g, i)">
-								<ion-button (click)="decQty(i, g)" [disabled]="!canEdit" fill="clear">
-									<ion-icon name="remove-circle-outline"></ion-icon>
+							</ion-radio>
+							@if (isSelected(g, i)) {
+							<div class="qty-box">
+								<ion-button fill="clear" [disabled]="!canEdit" (click)="decQty(i, g)">
+									<ion-icon [color]="" name="remove-circle-outline"></ion-icon>
 								</ion-button>
 								<span>{{ selectedItems[g.Id][i.IDUoM] }}</span>
-								<ion-button fill="clear" (click)="incQty(i, g)" [disabled]="!canIncrease(i,g)">
+								<ion-button fill="clear" [disabled]="!canIncrease(i,g)" (click)="incQty(i, g)">
 									<ion-icon name="add-circle-outline"></ion-icon>
 								</ion-button>
 							</div>
+							}
 						</ion-item>
-					</ng-container>
-
-					<!-- SINGLE SELECT -->
-					<!-- <ng-container *ngIf="!g.AllowMultiple">
-						<ion-item *ngFor="let i of g.Items" class="combo-item" lines="none">
-							<ion-checkbox [disabled]="!canEdit" slot="start" [checked]="isSelected(g, i)" (ionChange)="onCheckboxChangeSingle(g, i, $event)"></ion-checkbox>
-
-							<ion-label class="item-info">
-								<div class="item-row">
-									<div class="item-name">{{ i._Item.Name }}&nbsp;<span *ngIf="i.MaxQuantity" class="tagCustom warn">Max: {{i.MaxQuantity}}</span></div>
-
-									<div class="qty-box" *ngIf="isSelected(g, i)">
-										<ion-icon
-											*ngIf="canEdit && !(g.IsRequired && !g.AllowMultiple && selectedItems[g.Id][i.IDUoM] == i.MaxQuantity)"
-											name="remove-circle-outline"
-											(click)="decQty(i, g)"
-										></ion-icon>
-										<span>{{ selectedItems[g.Id][i.IDUoM] }}</span>
-										<ion-icon
-											*ngIf="canEdit && (i.MaxQuantity == null || selectedItems[g.Id][i.IDUoM] < i.MaxQuantity) 
-							&& (g.MaxQuantity == null || getGroupTotalQty(g) < g.MaxQuantity)"
-											name="add-circle-outline"
-											(click)="incQty(i, g)"
-										></ion-icon>
-									</div>
-								</div>
-
-								<div class="item-sub">
-									<span class="uom">{{ i._UoM?.Name }}</span>
-									<span class="price" *ngIf="i.ExtraPrice > 0">+{{ i.ExtraPrice | number:'1.0-0' }}</span>
-								</div>
-							</ion-label>
-						</ion-item>
-					</ng-container> -->
-					<ng-container *ngIf="!g.AllowMultiple">
-						<ion-radio-group [value]="getSelectedSingle(g)" (ionChange)="onRadioChange(g, $event)">
-							<ion-item *ngFor="let i of g.Items" class="combo-item" lines="none">
-								<ion-radio labelPlacement="end" slot="start" [value]="i.IDUoM">
-									<ion-label class="item-info">
-										<div class="item-row">
-											<div class="item-name">{{i._Item.Name }}</div>
-											<!-- QUANTITY BOX -->
-										</div>
-										<div class="item-sub">
-											<span class="uom">{{ i._UoM?.Name }}</span>
-											<span class="price" *ngIf="i.ExtraPrice > 0">+{{ i.ExtraPrice | number:'1.0-0' }}</span>
-										</div>
-									</ion-label>
-								</ion-radio>
-								<div class="qty-box" *ngIf="isSelected(g, i)">
-									<ion-button fill="clear" [disabled]="!canEdit" (click)="decQty(i, g)">
-										<ion-icon [color]="" name="remove-circle-outline"></ion-icon>
-									</ion-button>
-
-									<span>{{ selectedItems[g.Id][i.IDUoM] }}</span>
-									<ion-button fill="clear" [disabled]="!canIncrease(i,g)" (click)="incQty(i, g)">
-										<ion-icon name="add-circle-outline"></ion-icon>
-									</ion-button>
-								</div>
-							</ion-item>
-						</ion-radio-group>
-					</ng-container>
+						}
+					</ion-radio-group>
+					}
 				</div>
 				<!-- group-box -->
 			</div>
+			}
 			<!-- group-container -->
 		</ion-list>
 	</div>
@@ -145,9 +147,9 @@
 					</div>
 				</ion-col>
 				<ion-col size="4" class="ion-text-right">
-					<ion-button *ngIf="canEdit" [disabled]="!isAllGroupsValid()" expand="block" color="primary" (click)="confirmSelection()">
-						{{ 'Confirm' | translate }}
-					</ion-button>
+					@if (canEdit) {
+					<ion-button [disabled]="!isAllGroupsValid()" expand="block" color="primary" (click)="confirmSelection()"> {{ 'Confirm' | translate }} </ion-button>
+					}
 				</ion-col>
 			</ion-row>
 		</ion-grid>

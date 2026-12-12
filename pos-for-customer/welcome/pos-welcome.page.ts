@@ -1,6 +1,6 @@
 import { POSForCustomerService } from 'src/app/pages/POS/.services/pos-for-customer.service';
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
@@ -11,6 +11,7 @@ import { CommonService } from 'src/app/services/core/common.service';
 	selector: 'app-pos-welcome',
 	templateUrl: 'pos-welcome.page.html',
 	styleUrls: ['pos-welcome.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSWelcomePage extends PageBase {
@@ -78,7 +79,7 @@ export class POSWelcomePage extends PageBase {
 	slideOptsFade = {
 		on: {
 			beforeInit() {
-				const swiper = this;
+				const swiper: any = this;
 				swiper.classNames.push(`${swiper.params.containerModifierClass}fade`);
 				const overwriteParams = {
 					slidesPerView: 1,
@@ -92,7 +93,7 @@ export class POSWelcomePage extends PageBase {
 				swiper.params = Object.assign(swiper.originalParams, overwriteParams);
 			},
 			setTranslate() {
-				const swiper = this;
+				const swiper: any = this;
 				const { slides } = swiper;
 				for (let i = 0; i < slides.length; i += 1) {
 					const $slideEl = swiper.slides.eq(i);
@@ -113,7 +114,7 @@ export class POSWelcomePage extends PageBase {
 				}
 			},
 			setTransition(duration) {
-				const swiper = this;
+				const swiper: any = this;
 				const { slides, $wrapperEl } = swiper;
 				slides.transition(duration);
 				if (swiper.params.virtualTranslate && duration !== 0) {
@@ -136,7 +137,7 @@ export class POSWelcomePage extends PageBase {
 	slideOptsFlip = {
 		on: {
 			beforeInit() {
-				const swiper = this;
+				const swiper: any = this;
 				swiper.classNames.push(`${swiper.params.containerModifierClass}flip`);
 				swiper.classNames.push(`${swiper.params.containerModifierClass}3d`);
 				const overwriteParams = {
@@ -151,7 +152,7 @@ export class POSWelcomePage extends PageBase {
 				swiper.originalParams = Object.assign(swiper.originalParams, overwriteParams);
 			},
 			setTranslate() {
-				const swiper = this;
+				const swiper: any = this;
 				const { $, slides, rtlTranslate: rtl } = swiper;
 				for (let i = 0; i < slides.length; i += 1) {
 					const $slideEl = slides.eq(i);
@@ -195,7 +196,7 @@ export class POSWelcomePage extends PageBase {
 				}
 			},
 			setTransition(duration) {
-				const swiper = this;
+				const swiper: any = this;
 				const { slides, activeIndex, $wrapperEl } = swiper;
 				slides
 					.transition(duration)
@@ -203,7 +204,7 @@ export class POSWelcomePage extends PageBase {
 					.transition(duration);
 				if (swiper.params.virtualTranslate && duration !== 0) {
 					let eventTriggered = false;
-					// eslint-disable-next-line
+					 
 					slides.eq(activeIndex).transitionEnd(function onTransitionEnd() {
 						if (eventTriggered) return;
 						if (!swiper || swiper.destroyed) return;
@@ -224,15 +225,17 @@ export class POSWelcomePage extends PageBase {
 	matchOrder;
 	slidesElement: any;
 	getSliders(slides) {
-		this.serverReady.then(() => this.posForCustomerService.welcome(+this.idTable)).then((result: any) => {
-			this.currentBranch = result.Branch;
-			this.env.branchList.push(this.currentBranch);
-			this.env.storage.app.selectedBranch = this.currentBranch.Id;
+		this.serverReady
+			.then(() => this.posForCustomerService.welcome(+this.idTable))
+			.then((result: any) => {
+				this.currentBranch = result.Branch;
+				this.env.branchList.push(this.currentBranch);
+				this.env.storage.app.selectedBranch = this.currentBranch.Id;
 
-			this.SlidingCard.forEach((s) => {
-				s.Logo = this.currentBranch?.LogoURL;
+				this.SlidingCard.forEach((s) => {
+					s.Logo = this.currentBranch?.LogoURL;
+				});
 			});
-		});
 	}
 
 	async preLoadData(event?: any): Promise<void> {
@@ -261,7 +264,8 @@ export class POSWelcomePage extends PageBase {
 		if (this.Table?.IsAllowMultipleOrder == true) {
 			this.navCtrl.navigateForward('/pos-customer-order/0/' + this.idTable);
 		} else {
-			this.posForCustomerService.orderOfTable(+this.idTable, this.query)
+			this.posForCustomerService
+				.orderOfTable(+this.idTable, this.query)
 				.then((result) => {
 					if (result) {
 						this.navCtrl.navigateForward('/pos-customer-order/' + result + '/' + this.idTable);
@@ -274,7 +278,8 @@ export class POSWelcomePage extends PageBase {
 	}
 	private getTable() {
 		return new Promise((resolve, reject) => {
-			this.posForCustomerService.table(parseInt(this.idTable, 10), this.query)
+			this.posForCustomerService
+				.table(parseInt(this.idTable, 10), this.query)
 				.then((result: any) => {
 					resolve(result);
 				})

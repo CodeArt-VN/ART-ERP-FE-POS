@@ -11,7 +11,8 @@
 <ion-content appScrollbarTheme class="ion-padding" [fullscreen]="true">
 	<div id="pos-discount-page" style="position: absolute"></div>
 	<div class="main-view">
-		<ion-grid fixed style="max-width: 500px" *ngIf="Discount">
+		@if (Discount) {
+		<ion-grid fixed style="max-width: 500px">
 			<ion-row class="hr-group remove-padding">
 				<ion-col size="12">
 					<ion-row>
@@ -52,6 +53,7 @@
 				</ion-col>
 			</ion-row>
 		</ion-grid>
+		}
 	</div>
 </ion-content>
 <ion-footer [translucent]="true" collapse="fade">

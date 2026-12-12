@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -12,6 +12,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-pos-booking-detail',
 	templateUrl: './pos-booking-detail.page.html',
 	styleUrls: ['./pos-booking-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PosBookingDetailPage extends PageBase {
@@ -113,7 +114,6 @@ export class PosBookingDetailPage extends PageBase {
 			this.formGroup.get('Phone').markAsDirty();
 			this.saveChange();
 		}
-	
 	}
 	/* todo ở branch tổng ko load được danh sách bàn đã chọn */
 	segmentView = 's1';
@@ -122,7 +122,7 @@ export class PosBookingDetailPage extends PageBase {
 	}
 
 	async saveChange() {
-		if(this.formGroup.get('IDBranch').value == null) {
+		if (this.formGroup.get('IDBranch').value == null) {
 			this.formGroup.get('IDBranch').setValue(this.env.selectedBranch);
 			this.formGroup.controls.ForeignerNo.markAsDirty();
 		}

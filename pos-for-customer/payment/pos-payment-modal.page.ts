@@ -1,13 +1,10 @@
 import { POSForCustomerService } from 'src/app/pages/POS/.services/pos-for-customer.service';
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	BANK_IncomingPaymentDetailProvider,
-	BANK_IncomingPaymentProvider,
-} from 'src/app/services/static/services.service';
+import { BANK_IncomingPaymentDetailProvider, BANK_IncomingPaymentProvider } from 'src/app/services/static/services.service';
 import { FormBuilder } from '@angular/forms';
 import { lib } from 'src/app/services/static/global-functions';
 import { CommonService } from 'src/app/services/core/common.service';
@@ -17,6 +14,7 @@ import { environment } from 'src/environments/environment';
 	selector: 'app-posforcustomer-payment-modal',
 	templateUrl: './pos-payment-modal.page.html',
 	styleUrls: ['./pos-payment-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSForCustomerPaymentModalPage extends PageBase {
@@ -79,7 +77,8 @@ export class POSForCustomerPaymentModalPage extends PageBase {
 				IDSaleOrder: this.item.Id,
 				IsDeleted: false,
 			});
-			this.posForCustomerService.payment(this.query)
+			this.posForCustomerService
+				.payment(this.query)
 				.then((result: any) => {
 					resolve(result);
 				})

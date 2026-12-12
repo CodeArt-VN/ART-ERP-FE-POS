@@ -1,11 +1,9 @@
-import { Component, OnInit, ChangeDetectorRef, Input } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CRM_ContactService } from 'src/app/pages/CRM/.services/contact.service';
 import { PageBase } from 'src/app/page-base';
-import { ModalController, NavController, LoadingController } from '@ionic/angular';
+import { ModalController, NavController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	CRM_PartnerTaxInfoProvider,
-} from 'src/app/services/static/services.service';
+import { CRM_PartnerTaxInfoProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormGroup, FormControl, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -16,6 +14,7 @@ import { dog } from 'src/environments/environment';
 	selector: 'app-pos-invoice-modal',
 	templateUrl: './pos-invoice-modal.page.html',
 	styleUrls: ['./pos-invoice-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSInvoiceModalPage extends PageBase {
@@ -209,9 +208,7 @@ export class POSInvoiceModalPage extends PageBase {
 					// Walk-in customer - do not get tax info
 					let submitItem = {
 						Id: this.id,
-						IDAddress: this.address?.Address?.Id
-							? this.address?.Address?.Id
-							: this.address?.IDAddress,
+						IDAddress: this.address?.Address?.Id ? this.address?.Address?.Id : this.address?.IDAddress,
 						IDTaxInfo: -1,
 						TaxCode: null,
 					};
@@ -221,9 +218,7 @@ export class POSInvoiceModalPage extends PageBase {
 					// Default tax info - get default tax info (IsDefault = 1)
 					let submitItem = {
 						Id: this.id,
-						IDAddress: this.address?.Address?.Id
-							? this.address?.Address?.Id
-							: this.address?.IDAddress,
+						IDAddress: this.address?.Address?.Id ? this.address?.Address?.Id : this.address?.IDAddress,
 						IDTaxInfo: null,
 						TaxCode: null,
 					};
@@ -267,9 +262,7 @@ export class POSInvoiceModalPage extends PageBase {
 					if (this.taxInfoGroup.disabled) {
 						let submitItem = {
 							Id: this.id,
-							IDAddress: this.address?.Address?.Id
-								? this.address?.Address?.Id
-								: this.address?.IDAddress,
+							IDAddress: this.address?.Address?.Id ? this.address?.Address?.Id : this.address?.IDAddress,
 							IDTaxInfo: this.taxInfoGroup.controls.Id.value,
 							TaxCode: this.taxInfoGroup.controls.TaxCode.value,
 							TaxAddresses: [this.taxInfoGroup.getRawValue()],
@@ -280,9 +273,7 @@ export class POSInvoiceModalPage extends PageBase {
 						this.saveChange2(this.taxInfoGroup, this.pageConfig.pageName, this.partnerTaxInfoProvider).then((taxInfo: any) => {
 							let submitItem = {
 								Id: this.id,
-								IDAddress: this.address?.Address?.Id
-									? this.address?.Address?.Id
-									: this.address?.IDAddress,
+								IDAddress: this.address?.Address?.Id ? this.address?.Address?.Id : this.address?.IDAddress,
 								IDTaxInfo: taxInfo.Id,
 								TaxCode: taxInfo.TaxCode,
 								TaxAddresses: [taxInfo],
@@ -398,8 +389,9 @@ export class POSInvoiceModalPage extends PageBase {
 		if (value.length > 9) {
 			this.showSpinner = true;
 			Object.assign(this.query, { TaxCode: value });
-			
-			this.pageProvider.searchUnitInforByTaxCode(this.query)
+
+			this.pageProvider
+				.searchUnitInforByTaxCode(this.query)
 				.then((result: any) => {
 					this.showSpinner = false;
 					if (result.Success === false || !result.TenChinhThuc) {

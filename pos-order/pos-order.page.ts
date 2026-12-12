@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import {
@@ -30,6 +30,7 @@ import { PaymentService } from 'src/app/modals/payment-modal/paymentService';
 	selector: 'app-pos-order',
 	templateUrl: 'pos-order.page.html',
 	styleUrls: ['pos-order.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSOrderPage extends PageBase {
@@ -136,7 +137,10 @@ export class POSOrderPage extends PageBase {
 			this.posTerminalProvider.read({ IDBranch: this.env.selectedBranch }),
 			this.env.getStorage('POSTerminalConfig'),
 			this.env.getStorage('POSQuantityConfig'),
-			this.paymentService.getEDCCConnection().catch(() => {  this.env.showMessage('Failed to connect to EDCC');  return null; }),
+			this.paymentService.getEDCCConnection().catch(() => {
+				this.env.showMessage('Failed to connect to EDCC');
+				return null;
+			}),
 		])
 			.then((values: any) => {
 				this.tableGroupList = this.posService.dataSource.tableGroups;
@@ -170,15 +174,13 @@ export class POSOrderPage extends PageBase {
 
 		if (this.pageProvider && !this.pageConfig.isEndOfData) {
 			if (event == 'search') {
-				this.posService
-					.readPosOrders(this.query)
-					.then((result: any) => {
-						if (result.length == 0) {
-							this.pageConfig.isEndOfData = true;
-						}
-						this.items = result;
-						this.loadedData(null);
-					});
+				this.posService.readPosOrders(this.query).then((result: any) => {
+					if (result.length == 0) {
+						this.pageConfig.isEndOfData = true;
+					}
+					this.items = result;
+					this.loadedData(null);
+				});
 			} else {
 				this.query.Skip = this.items.length;
 				this.posService

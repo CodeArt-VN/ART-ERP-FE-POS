@@ -3,8 +3,6 @@ import { POS_CashHandoverProvider, POS_ShiftProvider, SALE_OrderProvider } from 
 import { EnvService } from 'src/app/services/core/env.service';
 import { ModalController } from '@ionic/angular';
 import { POSShiftDetailPage } from '../pos-shift-detail/pos-shift-detail.page';
-import { C } from '@fullcalendar/core/internal-common';
-
 export interface SyncConflictResolution {
 }
 

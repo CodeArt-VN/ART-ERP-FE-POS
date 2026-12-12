@@ -23,7 +23,8 @@
 					>
 				</ion-col>
 
-				<ion-col size="12" *ngIf="items.length>0">
+				@if (items.length>0) {
+				<ion-col size="12">
 					<div class="c-control">
 						<div class="c-label header-title-payment ion-text-center">
 							<ion-text color="primary">{{'Payment transactions' | translate}}</ion-text>
@@ -35,120 +36,119 @@
 									<div class="col-status cell">{{'Status' | translate}}</div>
 									<div class="col-money cell" style="padding-right: 0px">{{'Amount' | translate}}</div>
 									<div class="col-refund cell" style="padding-right: 0px">{{'Refund money' | translate}}</div>
-
 									<div class="col-remark cell" style="padding-right: 0px">{{'Note' | translate }}</div>
 								</header>
-								<div class="row" [ngClass]="{odd: idx % 2 != 0 }" *ngFor="let i of payments, let idx = index;">
-									<ng-container *ngIf="i.IncomingPayment.IsRefundTransaction == false">
-										<div class="col-type cell" style="display: block !important">
-											{{i.IncomingPayment.TypeText}}
-											<ion-text *ngIf="i.IncomingPayment.Type=='Card' || i.IncomingPayment.Type=='Transfer'">| {{i.IncomingPayment.SubType}}</ion-text>
-											<div class="clickable" (click)="toDetail(i.IncomingPayment.Code)">
-												<small style="margin-left: 0px"><ion-text color="primary">{{i.IncomingPayment.PaymentCode}}</ion-text></small>
-											</div>
-											<div>
-												<small style="margin-left: 0px"><ion-text>{{i.IncomingPayment.CreatedDateText}}</ion-text></small>
-												<small *ngIf="i.CreatedTimeText != '00:00' ">{{i.IncomingPayment.CreatedTimeText}}</small>
-											</div>
+								@for (i of payments; track i; let idx = $index) {
+								<div class="row" [ngClass]="{odd: idx % 2 != 0 }">
+									@if (i.IncomingPayment.IsRefundTransaction == false) {
+									<div class="col-type cell" style="display: block !important">
+										{{i.IncomingPayment.TypeText}} @if (i.IncomingPayment.Type=='Card' || i.IncomingPayment.Type=='Transfer') {
+										<ion-text>| {{i.IncomingPayment.SubType}}</ion-text>
+										}
+										<div class="clickable" (click)="toDetail(i.IncomingPayment.Code)">
+											<small style="margin-left: 0px"><ion-text color="primary">{{i.IncomingPayment.PaymentCode}}</ion-text></small>
 										</div>
-										<div class="col-status cell">
-											<span class="bar-holder">
-												<ion-text class="bar-title" [color]="i.IncomingPayment.StatusColor">{{i.IncomingPayment.StatusText}}</ion-text>
-												<ng-container *ngIf="i.IncomingPayment.Status!='Processing'">
-													<span
-														class="bar"
-														[ngClass]="{active: s.Code==i.IncomingPayment.Status}"
-														[ngStyle]="{'background-color': 'var(--ion-color-'+s.Color+')'}"
-														*ngFor="let s of statusList"
-														[title]="s.Name"
-													></span>
-												</ng-container>
-												<span *ngIf="i.IncomingPayment.Status=='Processing'" (click)="getStatus(idx,i.IncomingPayment.Id)">
-													<small class="clickable"><ion-text color="primary">kiểm tra</ion-text></small>
-												</span>
+										<div>
+											<small style="margin-left: 0px"><ion-text>{{i.IncomingPayment.CreatedDateText}}</ion-text></small>
+											@if (i.CreatedTimeText != '00:00' ) {
+											<small>{{i.IncomingPayment.CreatedTimeText}}</small>
+											}
+										</div>
+									</div>
+									<div class="col-status cell">
+										<span class="bar-holder">
+											<ion-text class="bar-title" [color]="i.IncomingPayment.StatusColor">{{i.IncomingPayment.StatusText}}</ion-text>
+											@if (i.IncomingPayment.Status!='Processing') { @for (s of statusList; track s) {
+											<span
+												class="bar"
+												[ngClass]="{active: s.Code==i.IncomingPayment.Status}"
+												[ngStyle]="{'background-color': 'var(--ion-color-'+s.Color+')'}"
+												[title]="s.Name"
+											></span>
+											} } @if (i.IncomingPayment.Status=='Processing') {
+											<span (click)="getStatus(idx,i.IncomingPayment.Id)">
+												<small class="clickable"><ion-text color="primary">kiểm tra</ion-text></small>
 											</span>
-										</div>
-										<div class="col-money cell">{{i.IncomingPayment.Amount | number: '1.0-0'}} đ</div>
-										<div class="col-refund cell">
-											<ng-container *ngIf="i.IncomingPayment.TotalRefund > 0 || i.IncomingPayment.PendingRefund > 0">
-												<ion-text title="xem chi tiết" class="clickable" color="dark" id="refund-trigger-{{idx}}">
-													<ng-container *ngIf="i.IncomingPayment.TotalRefund > 0">
-														{{i.IncomingPayment.TotalRefund | number: '1.0-0'}} đ
-													</ng-container>
-													<small *ngIf="i.IncomingPayment.PendingRefund > 0" class="pending-refund">
-														{{'Refund pending' | translate}}
-													</small>
-												</ion-text>
-												<ion-popover trigger="refund-trigger-{{idx}}" triggerAction="click">
-													<ng-template>
-														<ion-content>
-															<ion-item *ngFor="let r of i.IncomingPayment.Refund" lines="full">
-																<ion-text slot="start">
-																	<div>
-																		{{r.IncomingPayment.TypeText}}
-																		<ion-text *ngIf="r.IncomingPayment.Type=='Card' || r.IncomingPayment.Type=='Transfer'"
-																			>| <small>{{r.IncomingPayment.SubType}}</small></ion-text
-																		>
-																	</div>
-																	<div>
-																		<small
-																			>{{r.IncomingPayment.StatusText}}
-																			<ion-text color="danger" *ngIf="r.IncomingPayment.Remark!=null">
-																				({{r.IncomingPayment.Remark}})</ion-text
-																			></small
-																		>
-																	</div>
-																	<div *ngIf="r.IncomingPayment.Status=='Processing'">
-																		<span (click)="getStatus(idx,r.IncomingPayment.Id)">
-																			<small class="clickable"><ion-text color="primary">{{'Check'| translate}}</ion-text></small>
-																		</span>
-																	</div>
-																</ion-text>
-																<ion-text slot="end">
-																	<ion-text class="text-right" color="primary">{{r.IncomingPayment.Amount | number: '1.0-0'}} đ</ion-text>
-																</ion-text>
-															</ion-item>
-														</ion-content>
-													</ng-template>
-												</ion-popover>
-											</ng-container>
-											<ion-text
-												*ngIf="i.IncomingPayment.Status=='Success' && !(i.IncomingPayment.Type=='PromotionIntegration' && i.IncomingPayment.SubType=='Gotit')"
-												(click)="goToRefund(i)"
-												color="primary"
-												class="clickable"
-												style="margin-top: 2px; padding-left: 5px"
-												title="hoàn tiền"
-											>
-												<ion-icon name="arrow-undo-circle-outline"></ion-icon>
-											</ion-text>
-										</div>
-										<div class="col-remark cell">{{i.IncomingPayment.Remark}}</div>
-									</ng-container>
+											}
+										</span>
+									</div>
+									<div class="col-money cell">{{i.IncomingPayment.Amount | number: '1.0-0'}} đ</div>
+									<div class="col-refund cell">
+										@if (i.IncomingPayment.TotalRefund > 0 || i.IncomingPayment.PendingRefund > 0) {
+										<ion-text title="xem chi tiết" class="clickable" color="dark" id="refund-trigger-{{idx}}">
+											@if (i.IncomingPayment.TotalRefund > 0) { {{i.IncomingPayment.TotalRefund | number: '1.0-0'}} đ } @if (i.IncomingPayment.PendingRefund >
+											0) {
+											<small class="pending-refund"> {{'Refund pending' | translate}} </small>
+											}
+										</ion-text>
+										<ion-popover trigger="refund-trigger-{{idx}}" triggerAction="click">
+											<ng-template>
+												<ion-content>
+													@for (r of i.IncomingPayment.Refund; track r) {
+													<ion-item lines="full">
+														<ion-text slot="start">
+															<div>
+																{{r.IncomingPayment.TypeText}} @if (r.IncomingPayment.Type=='Card' || r.IncomingPayment.Type=='Transfer') {
+																<ion-text>| <small>{{r.IncomingPayment.SubType}}</small></ion-text>
+																}
+															</div>
+															<div>
+																<small
+																	>{{r.IncomingPayment.StatusText}} @if (r.IncomingPayment.Remark!=null) {
+																	<ion-text color="danger"> ({{r.IncomingPayment.Remark}})</ion-text>
+																	}</small
+																>
+															</div>
+															@if (r.IncomingPayment.Status=='Processing') {
+															<div>
+																<span (click)="getStatus(idx,r.IncomingPayment.Id)">
+																	<small class="clickable"><ion-text color="primary">{{'Check'| translate}}</ion-text></small>
+																</span>
+															</div>
+															}
+														</ion-text>
+														<ion-text slot="end">
+															<ion-text class="text-right" color="primary">{{r.IncomingPayment.Amount | number: '1.0-0'}} đ</ion-text>
+														</ion-text>
+													</ion-item>
+													}
+												</ion-content>
+											</ng-template>
+										</ion-popover>
+										} @if (i.IncomingPayment.Status=='Success' && !(i.IncomingPayment.Type=='PromotionIntegration' && i.IncomingPayment.SubType=='Gotit')) {
+										<ion-text (click)="goToRefund(i)" color="primary" class="clickable" style="margin-top: 2px; padding-left: 5px" title="hoàn tiền">
+											<ion-icon name="arrow-undo-circle-outline"></ion-icon>
+										</ion-text>
+										}
+									</div>
+									<div class="col-remark cell">{{i.IncomingPayment.Remark}}</div>
+									}
 								</div>
+								}
 							</section>
 						</div>
 					</div>
 				</ion-col>
-				<!-- <ion-col size="12">                  
-                    <ion-item lines="none" class="item-row">  
-                        <ion-text slot="start">{{'Payment completed' | translate}}<</ion-text>                                                                                                                                 
-                        <ion-label slot="end" color="primary">{{PaidAmounted | number: '1.0-0'}} đ</ion-label>
-                    </ion-item>
-                    <ion-item *ngIf="DebtAmount > 0" lines="none" class="item-row">  
-                        <ion-text slot="start">{{'Remaining' | translate}}</ion-text>                                                                                                                                 
-                        <ion-label slot="end" color="primary">{{DebtAmount | number: '1.0-0'}} đ</ion-label>
-                    </ion-item>                 
-                    <div *ngIf="DebtAmount > 0 && item.Status != 'Canceled' " class="c-control ion-text-center">                          
-                        <ion-button color="success" (click)="toPayment()" expand="block">Thanh toán</ion-button>                                                         
-                    </div>                    
-                    <div *ngIf="item.Status != 'Done' && item.Status != 'Canceled'" class="c-control ion-text-center">                          
-                        <ion-button color="danger" (click)="doneOrder()" expand="block">Hoàn tất</ion-button>                                                         
-                    </div>               
+				}
+				<!-- <ion-col size="12">
+                  <ion-item lines="none" class="item-row">
+                    <ion-text slot="start">{{'Payment completed' | translate}}<</ion-text>
+                    <ion-label slot="end" color="primary">{{PaidAmounted | number: '1.0-0'}} đ</ion-label>
+                  </ion-item>
+                  <ion-item *ngIf="DebtAmount > 0" lines="none" class="item-row">
+                    <ion-text slot="start">{{'Remaining' | translate}}</ion-text>
+                    <ion-label slot="end" color="primary">{{DebtAmount | number: '1.0-0'}} đ</ion-label>
+                  </ion-item>
+                  <div *ngIf="DebtAmount > 0 && item.Status != 'Canceled' " class="c-control ion-text-center">
+                    <ion-button color="success" (click)="toPayment()" expand="block">Thanh toán</ion-button>
+                  </div>
+                  <div *ngIf="item.Status != 'Done' && item.Status != 'Canceled'" class="c-control ion-text-center">
+                    <ion-button color="danger" (click)="doneOrder()" expand="block">Hoàn tất</ion-button>
+                  </div>
                 </ion-col> -->
 			</ion-row>
 			<ion-row class="hr-group remove-padding"> </ion-row>
-			<!-- <ion-row class="sticky-btn">                                     
+			<!-- <ion-row class="sticky-btn">
             </ion-row> -->
 		</ion-grid>
 	</div>

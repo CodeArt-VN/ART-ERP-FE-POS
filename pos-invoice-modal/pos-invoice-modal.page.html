@@ -16,26 +16,34 @@
 			<ion-grid fixed>
 				<ion-row>
 					<!-- Exist business partner -->
-					<ion-col size="12" size-sm="12" size-md="12" size-xl="12" *ngIf="!isDefaultBusinessPartner">
+					@if (!isDefaultBusinessPartner) {
+					<ion-col size="12" size-sm="12" size-md="12" size-xl="12">
 						<app-form-control
 							[field]="{id:'selectedTaxInfoId', label:'Invoice required', type:'select',dataSource:TaxCodeDataSource, bindLabel:'_label' ,bindValue:'Id',form:formGroup , appendTo: '#ng-select'}"
 							(change)="changeSelectTaxCode($event)"
 						></app-form-control>
-						<div *ngIf="!isDefaultBusinessPartner && canAddEInvoiceInfo" class="c-control" style="margin-top: -15px; margin-bottom: 1.25rem; text-align: right">
+						@if (!isDefaultBusinessPartner && canAddEInvoiceInfo) {
+						<div class="c-control" style="margin-top: -15px; margin-bottom: 1.25rem; text-align: right">
 							<ion-button size="small" fill="outline" (click)="addNewTaxInfo()">
 								<ion-icon slot="start" name="add-circle-outline"></ion-icon>
 								{{'Add invoice information' | translate}}
 							</ion-button>
 						</div>
+						}
 					</ion-col>
+					}
 
 					<!-- Default business partner -->
-					<ion-col *ngIf="isDefaultBusinessPartner" size="12" size-sm="12" size-md="12" size-xl="12">
+					@if (isDefaultBusinessPartner) {
+					<ion-col size="12" size-sm="12" size-md="12" size-xl="12">
 						<app-form-control [field]="{id:'WorkPhone', label:'Phone number', type:'text',form:formGroup}"></app-form-control>
 						<div style="display: flex; justify-content: space-between; align-items: center; margin-top: -15px; margin-bottom: 1.25rem">
 							<div>
-								<ion-text color="success" *ngIf="isPhoneValidated && isPhoneNumberValid"> {{'Valid phone number' | translate}} </ion-text>
-								<ion-text color="danger" *ngIf="isPhoneValidated && !isPhoneNumberValid"> {{'Invalid phone number or already in use' | translate}} </ion-text>
+								@if (isPhoneValidated && isPhoneNumberValid) {
+								<ion-text color="success"> {{'Valid phone number' | translate}} </ion-text>
+								} @if (isPhoneValidated && !isPhoneNumberValid) {
+								<ion-text color="danger"> {{'Invalid phone number or already in use' | translate}} </ion-text>
+								}
 							</div>
 							<ion-button
 								size="small"
@@ -49,50 +57,37 @@
 						<app-form-control [field]="{id:'Name', label:'Customer', type:'text',form:formGroup}"></app-form-control>
 						<!-- <app-form-control [field]="{id:'Email', label:'Email', type:'text',form:formGroup}"></app-form-control> -->
 					</ion-col>
+					}
 
 					<!-- Invoice information -->
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="12">
-						<ion-list-header *ngIf="showTaxInfoForm || isDefaultBusinessPartner" class="ion-no-padding">
+						@if (showTaxInfoForm || isDefaultBusinessPartner) {
+						<ion-list-header class="ion-no-padding">
 							<ion-label color="primary">{{'Invoice information' | translate}}</ion-label>
 						</ion-list-header>
+						}
 					</ion-col>
 					<ion-col size="12" size-sm="12" size-md="12" size-xl="12">
+						@if (isDefaultBusinessPartner || showTaxInfoForm) {
 						<app-form-control
-							*ngIf="isDefaultBusinessPartner || showTaxInfoForm"
 							[field]="{id:'IsCorpTaxInfo', label:'Tax code', type:'radio',form:taxInfoGroup, dataSource: [{Code: true, Name: 'Has tax identification number'}, {Code: false, Name: 'No tax identification number'}] }"
 							(change)="hasTaxChange($event)"
 						></app-form-control>
-
-						<ng-container *ngIf="showTaxInfoForm || isDefaultBusinessPartner">
-							<app-form-control
-								*ngIf="taxInfoGroup.controls.IsCorpTaxInfo.value"
-								[field]="{id:'TaxCode', label:'Tax code', type:'text',form:taxInfoGroup}"
-								(change)="changeTaxCode($event)"
-							></app-form-control>
-
-							<app-form-control
-								*ngIf="!taxInfoGroup.controls.IsCorpTaxInfo.value"
-								[field]="{id:'Name', label:'Personal / organization name', type:'text',form:taxInfoGroup}"
-							></app-form-control>
-
-							<app-form-control
-								[field]="{id:'CompanyName', label:'Company name', type:'text',form:taxInfoGroup}"
-							></app-form-control>
-
-							<app-form-control [field]="{id:'BillingAddress', label:'Address', type:'text',form:taxInfoGroup}"></app-form-control>
-							<app-form-control
-								*ngIf="!taxInfoGroup.controls.IsCorpTaxInfo.value"
-								[field]="{id:'IdentityCardNumber', label:'Identity card number', type:'text',form:taxInfoGroup}"
-							></app-form-control>
-
-							<app-form-control [field]="{id:'WorkPhone', label:'WorkPhone', type:'text',form:taxInfoGroup}"></app-form-control>
-
-							<app-form-control [field]="{id:'Email', label:'Email', type:'text',form:taxInfoGroup}"></app-form-control>
-							<app-form-control
-								*ngIf="showTaxInfoForm || isDefaultBusinessPartner"
-								[field]="{id:'IsDefault', label:'Default tax info', type:'checkbox',form:taxInfoGroup}"
-							></app-form-control>
-						</ng-container>
+						} @if (showTaxInfoForm || isDefaultBusinessPartner) { @if (taxInfoGroup.controls.IsCorpTaxInfo.value) {
+						<app-form-control [field]="{id:'TaxCode', label:'Tax code', type:'text',form:taxInfoGroup}" (change)="changeTaxCode($event)"></app-form-control>
+						} @if (!taxInfoGroup.controls.IsCorpTaxInfo.value) {
+						<app-form-control [field]="{id:'Name', label:'Personal / organization name', type:'text',form:taxInfoGroup}"></app-form-control>
+						}
+						<app-form-control [field]="{id:'CompanyName', label:'Company name', type:'text',form:taxInfoGroup}"></app-form-control>
+						<app-form-control [field]="{id:'BillingAddress', label:'Address', type:'text',form:taxInfoGroup}"></app-form-control>
+						@if (!taxInfoGroup.controls.IsCorpTaxInfo.value) {
+						<app-form-control [field]="{id:'IdentityCardNumber', label:'Identity card number', type:'text',form:taxInfoGroup}"></app-form-control>
+						}
+						<app-form-control [field]="{id:'WorkPhone', label:'WorkPhone', type:'text',form:taxInfoGroup}"></app-form-control>
+						<app-form-control [field]="{id:'Email', label:'Email', type:'text',form:taxInfoGroup}"></app-form-control>
+						@if (showTaxInfoForm || isDefaultBusinessPartner) {
+						<app-form-control [field]="{id:'IsDefault', label:'Default tax info', type:'checkbox',form:taxInfoGroup}"></app-form-control>
+						} }
 					</ion-col>
 				</ion-row>
 			</ion-grid>
@@ -104,9 +99,7 @@
 	<ion-toolbar>
 		<div slot="end">
 			<ion-button (click)="apply()" fill="outline" color="warning">{{'Cancel' | translate}}</ion-button>
-			<ion-button [disabled]="!canAddEInvoiceInfo || showSpinner" (click)="apply(true)" [strong]="true" color="success">
-				{{'Apply' | translate}}
-			</ion-button>
+			<ion-button [disabled]="!canAddEInvoiceInfo || showSpinner" (click)="apply(true)" [strong]="true" color="success"> {{'Apply' | translate}} </ion-button>
 		</div>
 	</ion-toolbar>
 </ion-footer>

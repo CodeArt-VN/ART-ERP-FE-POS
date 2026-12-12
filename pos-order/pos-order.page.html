@@ -3,27 +3,28 @@
 		<ion-button (click)="isOpenConfigPOS = true">
 			<ion-icon slot="icon-only" name="cog-outline"></ion-icon>
 		</ion-button>
-		<ion-button
-			*ngIf="pageConfig.canCloseShift"
-			[ngClass]="{'blink': posShiftService.currentShift && posShiftService.currentShift.Status == 'Unconfirmed'}"
-			(click)="openShift()"
-		>
+		@if (pageConfig.canCloseShift) {
+		<ion-button [ngClass]="{'blink': posShiftService.currentShift && posShiftService.currentShift.Status == 'Unconfirmed'}" (click)="openShift()">
 			<ion-icon slot="icon-only" [name]="'calendar-clear-outline'"></ion-icon>
 		</ion-button>
+		}
 		<span class="hide-small" startTitle>{{'Order Qty' | translate}}: {{orderCounter}}</span>
 		<span class="hide-small ion-margin-start" startTitle>Số khách: {{numberOfGuestCounter}}</span>
 	</app-toolbar>
-	<ion-toolbar style="position: absolute; z-index: 100; padding-top: 0px !important" *ngIf="pageConfig.isShowFeature" class="no-padding table-list">
+	@if (pageConfig.isShowFeature) {
+	<ion-toolbar style="position: absolute; z-index: 100; padding-top: 0px !important" class="no-padding table-list">
 		<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
 			<ion-segment-button value="all">
 				<ion-label>{{'All' | translate}}</ion-label>
 			</ion-segment-button>
-
-			<ion-segment-button *ngFor="let g of tableGroupList" [value]="g.Id">
+			@for (g of tableGroupList; track g) {
+			<ion-segment-button [value]="g.Id">
 				<ion-label>{{g.Name}}</ion-label>
 			</ion-segment-button>
+			}
 		</ion-segment>
 	</ion-toolbar>
+	}
 	<div class="so-rows">
 		<ion-toolbar style="padding-top: 0px !important" class="no-padding">
 			<ion-searchbar
@@ -48,11 +49,15 @@
 	<ion-fab slot="fixed" vertical="bottom" horizontal="end" [activated]="true">
 		<ion-fab-button class="linear-blue-btn">
 			<ion-icon name="notifications-outline"></ion-icon>
-			<sup *ngIf="notifications.length > 0"><ion-text>{{notifications.length}}</ion-text></sup>
+			@if (notifications.length > 0) {
+			<sup><ion-text>{{notifications.length}}</ion-text></sup>
+			}
 		</ion-fab-button>
 		<ion-fab-list side="start">
-			<div class="custom-fab" *ngFor="let i of notifications; let j = index;">
-				<div class="label-background" *ngIf="!i.Watched">
+			@for (i of notifications; track i; let j = $index) {
+			<div class="custom-fab">
+				@if (!i.Watched) {
+				<div class="label-background">
 					<ng-container>
 						<ion-text (click)="goToNofication(i,j)">
 							<div>
@@ -67,25 +72,27 @@
 						</ion-button>
 					</ng-container>
 				</div>
+				}
 			</div>
+			}
 		</ion-fab-list>
 	</ion-fab>
 
 	<!-- View TableList -->
-	<ion-fab *ngIf="pageConfig.isShowFeature" class="table-list feature no-print" vertical="top" horizontal="start" slot="fixed">
-		<app-page-message 
-			*ngIf="tableGroupList?.length==0"
-			[itemsLength]="tableGroupList?.length"
+	@if (pageConfig.isShowFeature) {
+	<ion-fab class="table-list feature no-print" vertical="top" horizontal="start" slot="fixed">
+		@if (tableGroupList?.length==0) {
+		<app-page-message
+			[itemsLength]="$safeNavigationMigration(tableGroupList?.length)"
 			[showSpinner]="false"
 			[showImg]="true"
 			[message]="'POS needs to be configured'"
 			[subMessage]="'The branch has not configured POS yet, please choose another branch!'"
 			minHeight="100px"
 		>
-		
 		</app-page-message>
+		} @if (tableGroupList?.length >0 && pageConfig.canCloseShift) {
 		<app-page-message
-			*ngIf="tableGroupList?.length >0 && pageConfig.canCloseShift"
 			[itemsLength]="pageConfig.canCloseShift && posShiftService.currentShift && posShiftService.currentShift.Status != 'Unconfirmed' ? 1 : 0"
 			[showSpinner]="false"
 			[showImg]="true"
@@ -95,8 +102,8 @@
 		>
 			<div class="c-control" style="min-width: 260px">
 				<div>
+					@if (pageConfig.canCloseShift) {
 					<ion-button
-						*ngIf="pageConfig.canCloseShift"
 						[ngClass]="{'blink': posShiftService.currentShift && posShiftService.currentShift.Status == 'Unconfirmed'}"
 						fill="outline"
 						size="small"
@@ -106,225 +113,231 @@
 						<ion-icon slot="start" name="calendar-clear-outline"></ion-icon>
 						{{'Confirm shift' | translate}}
 					</ion-button>
+					}
 				</div>
 			</div>
 		</app-page-message>
-		
-
-		<div
-			class="ion-padding"
-			style="min-height: calc(100vh - 110px)"
-			*ngIf="!pageConfig.canCloseShift || (pageConfig.canCloseShift && posShiftService.currentShift && posShiftService.currentShift.Status != 'Unconfirmed')"
-		>
+		} @if (!pageConfig.canCloseShift || (pageConfig.canCloseShift && posShiftService.currentShift && posShiftService.currentShift.Status != 'Unconfirmed')) {
+		<div class="ion-padding" style="min-height: calc(100vh - 110px)">
 			<ion-grid fixed>
-				<ng-container *ngFor="let g of tableGroupList | filter:{Id:segmentView}">
-					<ion-row>
-						<ion-col size="12" size-sm="12" size-md="12" size-xl="12">
-							<ion-list-header class="ion-no-padding">
-								<ion-label color="primary">{{g.Name}}</ion-label>
-							</ion-list-header>
-						</ion-col>
-					</ion-row>
-					<ion-row class="table-holder">
-						<ion-col class="shadow table-item" [ngClass]="{'in-serve': t._Orders?.length, 'done-payment': t._Orders?.[0]?.Debt == 0}" *ngFor="let t of g.TableList">
-							<!-- <span class="tag left" *ngIf="t._Orders">
-								<ion-text class="tag-content" color="primary">
-									<ion-icon size="medium" color="primary" name="people"></ion-icon> <sup class="number-guest">{{t._Orders[0]?.NumberOfGuests}}</sup>
+				@for (g of tableGroupList | filter:{Id:segmentView}; track g) {
+				<ion-row>
+					<ion-col size="12" size-sm="12" size-md="12" size-xl="12">
+						<ion-list-header class="ion-no-padding">
+							<ion-label color="primary">{{g.Name}}</ion-label>
+						</ion-list-header>
+					</ion-col>
+				</ion-row>
+				<ion-row class="table-holder">
+					@for (t of g.TableList; track t) {
+					<ion-col class="shadow table-item" [ngClass]="{'in-serve': $safeNavigationMigration(t._Orders?.length), 'done-payment': t._Orders?.[0]?.Debt == 0}">
+						<!-- <span class="tag left" *ngIf="t._Orders">
+                    <ion-text class="tag-content" color="primary">
+                      <ion-icon size="medium" color="primary" name="people"></ion-icon> <sup class="number-guest">{{t._Orders[0]?.NumberOfGuests}}</sup>
+                    </ion-text>
+                  </span> -->
+						@if (t._Orders?.length == 1) {
+						<span class="tag left">
+							<ion-text class="tag-content" [color]="$safeNavigationMigration(t._Orders[0]._Status?.Color)"> {{t._Orders[0].OrderDate | date: 'HH:mm'}} </ion-text>
+						</span>
+						} @if (t._Orders?.length == 1) {
+						<span class="tag right clickable more-btn" [id]="'order-trigger-'+t.Id">
+							<ion-icon name="ellipsis-vertical"></ion-icon>
+						</span>
+						} @for (od of t._Orders; track od) {
+						<ion-popover [trigger]="'order-trigger-'+t.Id" [dismissOnSelect]="true" side="end">
+							<ng-template>
+								<ion-content>
+									<ion-list>
+										@if (pageConfig.canChangeTable) {
+										<ion-item [button]="true" [detail]="false" (click)="$event.stopPropagation(); changeTable(od.Order); this.popoverCtrl.dismiss();">
+											{{'Change table' | translate}}
+											<ion-icon color="warning" slot="icon-only" name="git-compare" slot="start"></ion-icon>
+										</ion-item>
+										} @if (pageConfig.canSplit) {
+										<ion-item
+											[button]="true"
+											[detail]="false"
+											(click)="$event.stopPropagation(); this.selectedItems.push(od.Order); splitPOSBill(); this.popoverCtrl.dismiss();"
+										>
+											{{'Split bill' | translate}}
+											<ion-icon color="warning" slot="icon-only" name="git-branch" slot="start"></ion-icon>
+										</ion-item>
+										} @if (pageConfig.canCancelOrder) {
+										<ion-item
+											[button]="true"
+											[detail]="false"
+											(click)="$event.stopPropagation(); openCancellationReason(od.Order); this.popoverCtrl.dismiss();"
+										>
+											{{'Cancel bill' | translate}}
+											<ion-icon color="danger" slot="icon-only" name="ban-outline" slot="start"></ion-icon>
+										</ion-item>
+										}
+									</ion-list>
+								</ion-content>
+							</ng-template>
+						</ion-popover>
+						} @if (t._Orders?.length > 1) {
+						<span class="tag right">
+							<ion-text class="tag-content" color="danger"> {{t._Orders?.length}} </ion-text>
+						</span>
+						} @if (!t._Orders || t._Orders?.length < 2) {
+						<a routerDirection="forward" [routerLink]="['/'+pageConfig.pageName+'/'+((t._Orders && t._Orders[0]?.Id) || 0)+'/'+t.Id]">
+							<span class="table-name">{{t.Name}}</span>
+							@if (t._Orders?.length == 1) {
+							<span class="table-status">
+								<!-- #{{t._Orders[0].Id}}  -->
+								<b>{{t._Orders[0].CalcTotalOriginal | number }}</b>
+								<ion-text [color]="$safeNavigationMigration(t._Orders[0]._Status?.Color)" [title]="$safeNavigationMigration(t._Orders[0]._Status?.Name)">
+									<br />{{t._Orders[0]._Status?.Name}}
 								</ion-text>
-							</span> -->
-							<span class="tag left" *ngIf="t._Orders?.length == 1">
-								<ion-text class="tag-content" [color]="t._Orders[0]._Status?.Color"> {{t._Orders[0].OrderDate | date: 'HH:mm'}} </ion-text>
 							</span>
-
-							<span class="tag right clickable more-btn" *ngIf="t._Orders?.length == 1" [id]="'order-trigger-'+t.Id">
-								<ion-icon name="ellipsis-vertical"></ion-icon>
-							</span>
-
-							<ng-container *ngFor="let od of t._Orders">
-								<ion-popover [trigger]="'order-trigger-'+t.Id" [dismissOnSelect]="true" side="end">
-									<ng-template>
-										<ion-content>
-											<ion-list>
-												<ion-item
-													*ngIf="pageConfig.canChangeTable"
-													[button]="true"
-													[detail]="false"
-													(click)="$event.stopPropagation(); changeTable(od.Order); this.popoverCtrl.dismiss();"
+							}
+						</a>
+						} @if (t._Orders?.length > 1) {
+						<a [id]="'popover-button-'+t.Id">
+							<span class="table-name">{{t.Name}}</span>
+						</a>
+						} @if (t._Orders?.length > 1) {
+						<ion-popover [trigger]="'popover-button-'+t.Id" [dismissOnSelect]="true" [backdropDismiss]="true">
+							<ng-template>
+								<ion-content>
+									<ion-list>
+										<ion-list-header>
+											<ion-label>{{'Table' | translate}} {{t.Name}}</ion-label>
+										</ion-list-header>
+										<ion-item
+											[button]="true"
+											[detail]="false"
+											routerDirection="forward"
+											[routerLink]="['/'+pageConfig.pageName+'/0/'+t.Id]"
+											(click)="$event.stopPropagation(); this.popoverCtrl.dismiss();"
+										>
+											<ion-icon color="success" slot="icon-only" name="add-outline" slot="end"></ion-icon>
+											<ion-text color="success">{{'Add extra order' | translate}}</ion-text>
+										</ion-item>
+										@for (od of t._Orders; track od) {
+										<ion-item>
+											<ion-icon color="primary" slot="icon-only" name="ellipsis-vertical" slot="end" [id]="'nested-trigger-'+od.Id"></ion-icon>
+											<ion-label>
+												<a
+													routerDirection="forward"
+													[routerLink]="['/'+pageConfig.pageName+'/'+od.Id+'/'+t.Id]"
+													(click)="$event.stopPropagation(); this.popoverCtrl.dismiss();"
 												>
-													{{'Change table' | translate}}
-													<ion-icon color="warning" slot="icon-only" name="git-compare" slot="start"></ion-icon>
-												</ion-item>
-												<ion-item
-													*ngIf="pageConfig.canSplit"
-													[button]="true"
-													[detail]="false"
-													(click)="$event.stopPropagation(); this.selectedItems.push(od.Order); splitPOSBill(); this.popoverCtrl.dismiss();"
-												>
-													{{'Split bill' | translate}}
-													<ion-icon color="warning" slot="icon-only" name="git-branch" slot="start"></ion-icon>
-												</ion-item>
-												<ion-item
-													*ngIf="pageConfig.canCancelOrder"
-													[button]="true"
-													[detail]="false"
-													(click)="$event.stopPropagation(); openCancellationReason(od.Order); this.popoverCtrl.dismiss();"
-												>
-													{{'Cancel bill' | translate}}
-													<ion-icon color="danger" slot="icon-only" name="ban-outline" slot="start"></ion-icon>
-												</ion-item>
-											</ion-list>
-										</ion-content>
-									</ng-template>
-								</ion-popover>
-							</ng-container>
-
-							<span class="tag right" *ngIf="t._Orders?.length > 1">
-								<ion-text class="tag-content" color="danger"> {{t._Orders?.length}} </ion-text>
-							</span>
-
-							<a
-								routerDirection="forward"
-								*ngIf="!t._Orders || t._Orders?.length < 2"
-								[routerLink]="['/'+pageConfig.pageName+'/'+((t._Orders && t._Orders[0]?.Id) || 0)+'/'+t.Id]"
-							>
-								<span class="table-name">{{t.Name}}</span>
-								<span class="table-status" *ngIf="t._Orders?.length == 1">
-									<!-- #{{t._Orders[0].Id}}  -->
-									<b>{{t._Orders[0].CalcTotalOriginal | number }}</b>
-
-									<ion-text [color]="t._Orders[0]._Status?.Color" [title]="t._Orders[0]._Status?.Name"> <br />{{t._Orders[0]._Status?.Name}} </ion-text>
-								</span>
-							</a>
-
-							<a [id]="'popover-button-'+t.Id" *ngIf="t._Orders?.length > 1">
-								<span class="table-name">{{t.Name}}</span>
-							</a>
-
-							<ion-popover [trigger]="'popover-button-'+t.Id" [dismissOnSelect]="true" [backdropDismiss]="true" *ngIf="t._Orders?.length > 1">
-								<ng-template>
-									<ion-content>
-										<ion-list>
-											<ion-list-header>
-												<ion-label>{{'Table' | translate}} {{t.Name}}</ion-label>
-											</ion-list-header>
-											<ion-item
-												[button]="true"
-												[detail]="false"
-												routerDirection="forward"
-												[routerLink]="['/'+pageConfig.pageName+'/0/'+t.Id]"
-												(click)="$event.stopPropagation(); this.popoverCtrl.dismiss();"
-											>
-												<ion-icon color="success" slot="icon-only" name="add-outline" slot="end"></ion-icon>
-												<ion-text color="success">{{'Add extra order' | translate}}</ion-text>
-											</ion-item>
-
-											<ng-container *ngFor="let od of t._Orders">
-												<ion-item>
-													<ion-icon color="primary" slot="icon-only" name="ellipsis-vertical" slot="end" [id]="'nested-trigger-'+od.Id"></ion-icon>
-													<ion-label>
-														<a
-															routerDirection="forward"
-															[routerLink]="['/'+pageConfig.pageName+'/'+od.Id+'/'+t.Id]"
-															(click)="$event.stopPropagation(); this.popoverCtrl.dismiss();"
+													<h3>#{{od.Id}}</h3>
+													<p>
+														<ion-text
+															[color]="$safeNavigationMigration(t._Orders[0]._Status?.Color)"
+															[title]="$safeNavigationMigration(t._Orders[0]._Status?.Name)"
 														>
-															<h3>#{{od.Id}}</h3>
-															<p>
-																<ion-text [color]="t._Orders[0]._Status?.Color" [title]="t._Orders[0]._Status?.Name">
-																	{{od.CalcTotalOriginal | currency: 'VND':'':'1.0-0':''}} - {{od._Status?.Name}}
-																</ion-text>
-															</p>
-														</a>
-													</ion-label>
-												</ion-item>
-												<ion-popover [trigger]="'nested-trigger-'+od.Id" [dismissOnSelect]="true" side="end">
-													<ng-template>
-														<ion-content>
-															<ion-list>
-																<ion-item
-																	*ngIf="pageConfig.canChangeTable"
-																	[button]="true"
-																	[detail]="false"
-																	(click)="$event.stopPropagation(); changeTable(od.Order); this.popoverCtrl.dismiss();"
-																>
-																	{{'Change table' | translate}}
-																	<ion-icon color="warning" slot="icon-only" name="git-compare" slot="start"></ion-icon>
-																</ion-item>
-																<ion-item
-																	*ngIf="pageConfig.canSplit"
-																	[button]="true"
-																	[detail]="false"
-																	(click)="$event.stopPropagation(); this.selectedItems.push(od.Order); splitPOSBill(); this.popoverCtrl.dismiss();"
-																>
-																	{{'Split bill' | translate}}
-																	<ion-icon color="warning" slot="icon-only" name="git-branch" slot="start"></ion-icon>
-																</ion-item>
-																<ion-item
-																	*ngIf="pageConfig.canCancelOrder"
-																	[button]="true"
-																	[detail]="false"
-																	(click)="$event.stopPropagation(); openCancellationReason(od.Order); this.popoverCtrl.dismiss();"
-																>
-																	{{'Cancel bill' | translate}}
-																	<ion-icon color="danger" slot="icon-only" name="ban-outline" slot="start"></ion-icon>
-																</ion-item>
-															</ion-list>
-														</ion-content>
-													</ng-template>
-												</ion-popover>
-											</ng-container>
-										</ion-list>
-									</ion-content>
-								</ng-template>
-							</ion-popover>
-						</ion-col>
-					</ion-row>
-				</ng-container>
+															{{od.CalcTotalOriginal | currency: 'VND':'':'1.0-0':''}} - {{od._Status?.Name}}
+														</ion-text>
+													</p>
+												</a>
+											</ion-label>
+										</ion-item>
+										<ion-popover [trigger]="'nested-trigger-'+od.Id" [dismissOnSelect]="true" side="end">
+											<ng-template>
+												<ion-content>
+													<ion-list>
+														@if (pageConfig.canChangeTable) {
+														<ion-item
+															[button]="true"
+															[detail]="false"
+															(click)="$event.stopPropagation(); changeTable(od.Order); this.popoverCtrl.dismiss();"
+														>
+															{{'Change table' | translate}}
+															<ion-icon color="warning" slot="icon-only" name="git-compare" slot="start"></ion-icon>
+														</ion-item>
+														} @if (pageConfig.canSplit) {
+														<ion-item
+															[button]="true"
+															[detail]="false"
+															(click)="$event.stopPropagation(); this.selectedItems.push(od.Order); splitPOSBill(); this.popoverCtrl.dismiss();"
+														>
+															{{'Split bill' | translate}}
+															<ion-icon color="warning" slot="icon-only" name="git-branch" slot="start"></ion-icon>
+														</ion-item>
+														} @if (pageConfig.canCancelOrder) {
+														<ion-item
+															[button]="true"
+															[detail]="false"
+															(click)="$event.stopPropagation(); openCancellationReason(od.Order); this.popoverCtrl.dismiss();"
+														>
+															{{'Cancel bill' | translate}}
+															<ion-icon color="danger" slot="icon-only" name="ban-outline" slot="start"></ion-icon>
+														</ion-item>
+														}
+													</ion-list>
+												</ion-content>
+											</ng-template>
+										</ion-popover>
+										}
+									</ion-list>
+								</ion-content>
+							</ng-template>
+						</ion-popover>
+						}
+					</ion-col>
+					}
+				</ion-row>
+				}
 			</ion-grid>
 		</div>
+		}
 	</ion-fab>
+	}
 
 	<!-- POS Order List -->
 	<ng-container>
 		<div class="so-rows">
 			<app-page-message [itemsLength]="items.length" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-			<div *ngIf="items.length && pageConfig.showSpinner==false">
+			@if (items.length && pageConfig.showSpinner==false) {
+			<div>
 				<section class="table">
-					<div
-						*ngFor="let i of items; let j = index;"
-						class="row clickable"
-						[ngClass]="{odd: j % 2 != 0}"
-						[ngClass]="{selected: i.checked}"
-						(click)="nav('pos-order/'+i.Id+'/'+i.Tables[0],'forward')"
-					>
+					@for (i of items; track i; let j = $index) {
+					<div class="row clickable" [ngClass]="{odd: j % 2 != 0}" [ngClass]="{selected: i.checked}" (click)="nav('pos-order/'+i.Id+'/'+i.Tables[0],'forward')">
 						<div class="col-checkbox cell">
 							<input (click)="changeSelection(i, $event)" class="c-checkbox" [(ngModel)]="i.checked" type="checkbox" />
 						</div>
 						<div class="col-id cell">
-							<b><span *ngFor="let t of i._Tables">{{t.Name}}</span></b>
+							<b
+								>@for (t of i._Tables; track t) {
+								<span>{{t.Name}}</span>
+								}</b
+							>
 						</div>
 						<div class="col-guest cell">
 							<ion-icon [name]="i.NumberOfGuests > 1? 'people' : 'person'"></ion-icon>
-							<sup *ngIf="i.NumberOfGuests > 1">{{i.NumberOfGuests}}</sup>
+							@if (i.NumberOfGuests > 1) {
+							<sup>{{i.NumberOfGuests}}</sup>
+							}
 						</div>
 						<div class="col-code cell">
 							<span>#{{i.Id}}</span>
 						</div>
-
-						<div class="col-code cell" *ngIf="i._Status">
+						@if (i._Status) {
+						<div class="col-code cell">
 							<span>
-								<ion-text [color]="i._Status?.Color" [title]="i._Status?.Name"> {{i._Status?.Name}} </ion-text>
+								<ion-text [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)"> {{i._Status?.Name}} </ion-text>
 							</span>
 						</div>
+						}
 						<div class="col-date cell">{{i.OrderDate | date: 'HH:mm dd/MM'}}</div>
 						<div class="col-number cell">
-							<ion-text [color]="i._Status?.Color"> {{i.CalcTotalOriginal | currency: 'VND':'':'1.0-0':''}} </ion-text>
+							<ion-text [color]="$safeNavigationMigration(i._Status?.Color)"> {{i.CalcTotalOriginal | currency: 'VND':'':'1.0-0':''}} </ion-text>
 						</div>
-						<div class="col-button cell hide-small" *ngIf="!i._Locked && pageConfig.canChangeTable">
+						@if (!i._Locked && pageConfig.canChangeTable) {
+						<div class="col-button cell hide-small">
 							<ion-button (click)="$event.stopPropagation(); changeTable(i)" size="small" fill="outline" color="warning"> {{'Change table' | translate}} </ion-button>
 						</div>
+						}
 					</div>
+					}
 				</section>
 			</div>
+			}
 		</div>
 	</ng-container>
 
@@ -354,7 +367,9 @@
 								interface="popover"
 							>
 								<div slot="label">{{'Terminal' | translate}}</div>
-								<ion-select-option *ngFor="let t of terminalList" [value]="t.Id">{{t.Name}}</ion-select-option>
+								@for (t of terminalList; track t) {
+								<ion-select-option [value]="t.Id">{{t.Name}}</ion-select-option>
+								}
 							</ion-select>
 						</ion-item>
 
@@ -367,7 +382,9 @@
 								interface="popover"
 							>
 								<div slot="label">{{'Print bill by printer' | translate}}</div>
-								<ion-select-option *ngFor="let t of printerList" [value]="t.Id">{{t.Name}}</ion-select-option>
+								@for (t of printerList; track t) {
+								<ion-select-option [value]="t.Id">{{t.Name}}</ion-select-option>
+								}
 							</ion-select>
 						</ion-item>
 
@@ -380,7 +397,9 @@
 								interface="popover"
 							>
 								<div slot="label">{{'Serial terminal' | translate}}</div>
-								<ion-select-option *ngFor="let t of VCBTerminals" [value]="t.REF_ID">{{t.SERIAL.slice(-8)}}</ion-select-option>
+								@for (t of VCBTerminals; track t) {
+								<ion-select-option [value]="t.REF_ID">{{t.SERIAL.slice(-8)}}</ion-select-option>
+								}
 							</ion-select>
 						</ion-item>
 					</ion-list>
@@ -404,7 +423,11 @@
 						</ion-item>
 						<ion-item>
 							<ion-label>{{'Virtual keyboard quantity' | translate}}</ion-label>
-							<ion-toggle slot="end" (ionChange)="toggleChange($event,'POSVirtualKeyboardQuantity')" [checked]="POSQuantityDTO.POSVirtualKeyboardQuantity"></ion-toggle>
+							<ion-toggle
+								slot="end"
+								(ionChange)="toggleChange($event,'POSVirtualKeyboardQuantity')"
+								[checked]="POSQuantityDTO.POSVirtualKeyboardQuantity"
+							></ion-toggle>
 						</ion-item>
 						<ion-item>
 							<ion-label>{{'Enable decimal quantity' | translate}}</ion-label>
