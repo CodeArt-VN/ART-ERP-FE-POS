@@ -19,48 +19,48 @@
 							<ion-col size="12" size-sm="12" size-md="6">
 								{{shiftData|json}}
 								<app-form-control [field]="{id:'OpeningCash', label:'Opening cash',type:'number',form: formGroup}"></app-form-control>
-								<app-form-control *ngIf="item.Status=='Open'" [field]="{id:'ClosingCash', label:'Closing cash',type:'number',form: formGroup}"></app-form-control>
+								@if (item.Status=='Open') {
+								<app-form-control [field]="{id:'ClosingCash', label:'Closing cash',type:'number',form: formGroup}"></app-form-control>
+								}
 								<!-- <app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'CashDifference', label:'Cash difference',type:'span-number',form: formGroup}"></app-form-control>
+              [field]="{id:'CashDifference', label:'Cash difference',type:'span-number',form: formGroup}"></app-form-control>
 
-								<app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'ExpectedCash', label:'Expected cash',type:'number',form: formGroup}"></app-form-control>
-								<app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'CashAmount', label:'Cash amount',type:'span-number',form: formGroup}"></app-form-control>
-								<app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'CardAmount', label:'Card amount',type:'span-number',form: formGroup}"></app-form-control>
-								<app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'TransferAmount', label:'Transfer amount',type:'span-number',form: formGroup}"></app-form-control>
-								<app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'ApplyPayAmount', label:'Apple pay amount',type:'span-number',form: formGroup}"></app-form-control>
-								<app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'ZalopayAppAmount', label:'Zalo pay amount',type:'span-number',form: formGroup}"></app-form-control>
-								<app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'OtherAmount', label:'Other amount',type:'span-number',form: formGroup}"></app-form-control> -->
+              <app-form-control *ngIf="item.Status=='Open'"
+              [field]="{id:'ExpectedCash', label:'Expected cash',type:'number',form: formGroup}"></app-form-control>
+              <app-form-control *ngIf="item.Status=='Open'"
+              [field]="{id:'CashAmount', label:'Cash amount',type:'span-number',form: formGroup}"></app-form-control>
+              <app-form-control *ngIf="item.Status=='Open'"
+              [field]="{id:'CardAmount', label:'Card amount',type:'span-number',form: formGroup}"></app-form-control>
+              <app-form-control *ngIf="item.Status=='Open'"
+              [field]="{id:'TransferAmount', label:'Transfer amount',type:'span-number',form: formGroup}"></app-form-control>
+              <app-form-control *ngIf="item.Status=='Open'"
+              [field]="{id:'ApplyPayAmount', label:'Apple pay amount',type:'span-number',form: formGroup}"></app-form-control>
+              <app-form-control *ngIf="item.Status=='Open'"
+              [field]="{id:'ZalopayAppAmount', label:'Zalo pay amount',type:'span-number',form: formGroup}"></app-form-control>
+              <app-form-control *ngIf="item.Status=='Open'"
+              [field]="{id:'OtherAmount', label:'Other amount',type:'span-number',form: formGroup}"></app-form-control> -->
 							</ion-col>
 							<ion-col size="12" size-sm="12" size-md="6">
 								<app-form-control (change)="changeDate()" [field]="{id:'StartDate', label:'Start date',type:'datetime-local',form: formGroup}"></app-form-control>
-								<app-form-control
-									(change)="changeDate()"
-									*ngIf="item.Status=='Open'"
-									[field]="{id:'EndDate', label:'End date',type:'datetime-local',form: formGroup}"
-								></app-form-control>
+								@if (item.Status=='Open') {
+								<app-form-control (change)="changeDate()" [field]="{id:'EndDate', label:'End date',type:'datetime-local',form: formGroup}"></app-form-control>
+								}
 								<!-- <app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'IDToStaff', label:'Shift Handover',type:'ng-select-staff',dataSource:_staffReceiveDataSource,bindLabel:'FullName',bindValue:'Id',form: formGroup}"></app-form-control> -->
+            [field]="{id:'IDToStaff', label:'Shift Handover',type:'ng-select-staff',dataSource:_staffReceiveDataSource,bindLabel:'FullName',bindValue:'Id',form: formGroup}"></app-form-control> -->
 								<app-form-control [field]="{id:'Status', label:'Status',type:'span-text',form: formGroup}"></app-form-control>
 
 								<!-- <app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'ClosingReason', label:'Closing reason',type:'textarea',form: formGroup}"></app-form-control>
-								<app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'DoneOrder', label:'Done order',type:'span-number',form: formGroup}"></app-form-control>
-								<app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'CanceledOrder', label:'Canceled order',type:'span-number',form: formGroup}"></app-form-control>
-								<app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'DebtOrder', label:'Debt order',type:'span-number',form: formGroup}"></app-form-control>
-								<app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'TemporaryBillOrder', label:'Temporary order',type:'span-number',form: formGroup}"></app-form-control>
-								<app-form-control *ngIf="item.Status=='Open'"
-									[field]="{id:'NewOrder', label:'New order',type:'span-number',form: formGroup}"></app-form-control> -->
+          [field]="{id:'ClosingReason', label:'Closing reason',type:'textarea',form: formGroup}"></app-form-control>
+          <app-form-control *ngIf="item.Status=='Open'"
+          [field]="{id:'DoneOrder', label:'Done order',type:'span-number',form: formGroup}"></app-form-control>
+          <app-form-control *ngIf="item.Status=='Open'"
+          [field]="{id:'CanceledOrder', label:'Canceled order',type:'span-number',form: formGroup}"></app-form-control>
+          <app-form-control *ngIf="item.Status=='Open'"
+          [field]="{id:'DebtOrder', label:'Debt order',type:'span-number',form: formGroup}"></app-form-control>
+          <app-form-control *ngIf="item.Status=='Open'"
+          [field]="{id:'TemporaryBillOrder', label:'Temporary order',type:'span-number',form: formGroup}"></app-form-control>
+          <app-form-control *ngIf="item.Status=='Open'"
+          [field]="{id:'NewOrder', label:'New order',type:'span-number',form: formGroup}"></app-form-control> -->
 							</ion-col>
 						</ion-row>
 					</form>
@@ -75,8 +75,9 @@
 
 		<div slot="end">
 			<ion-button fill="outline" color="warning" (click)="closeModal()"> {{'Cancel' | translate}} </ion-button>
-			<ion-button [strong]="true" *ngIf="item.Status == 'Unconfirmed'" (click)="confirm()">{{'Confirm shift' | translate}}</ion-button>
-			@if(item.Status == 'Open' && item.Id) { @if(defaultPrinter){
+			@if (item.Status == 'Unconfirmed') {
+			<ion-button [strong]="true" (click)="confirm()">{{'Confirm shift' | translate}}</ion-button>
+			} @if(item.Status == 'Open' && item.Id) { @if(defaultPrinter){
 			<ion-button fill="outline" (click)="print()"> {{'Print' | translate}} </ion-button>
 			}
 			<ion-button fill="outline" (click)="close()" color="warning"> {{'Close shift' | translate}} </ion-button>
@@ -126,12 +127,12 @@
 											<td class="bold">{{shiftData.PrintDate| date: 'HH:mm dd/MM/yyyy'}}</td>
 										</tr>
 										<!-- <tr *ngIf="kitchenQuery=='all'">
-											<td class="title">{{'Customer' | translate}}</td>
-											<td class="bold">
-												{{item._Customer?.Name}}
-												<span *ngIf="item._Customer?.Code"> ({{item._Customer.Code}}) </span>
-											</td>
-										</tr> -->
+                      <td class="title">{{'Customer' | translate}}</td>
+                      <td class="bold">
+                        {{item._Customer?.Name}}
+                        <span *ngIf="item._Customer?.Code"> ({{item._Customer.Code}}) </span>
+                      </td>
+                    </tr> -->
 									</table>
 									<div class="table-info-top">
 										<table>
@@ -166,10 +167,12 @@
 												<td class="title">- {{'Bank card' | translate}}</td>
 												<td class="bold total">{{shiftData.CardAmount | number:'1.0-0'}}</td>
 											</tr>
-											<tr *ngFor="let card of shiftData.TotalRevenueCard">
+											@for (card of shiftData.TotalRevenueCard; track card) {
+											<tr>
 												<td class="title">&nbsp; &nbsp;(+){{card.Code | translate}}</td>
 												<td class="bold total">{{card.Total | number:'1.0-0'}}</td>
 											</tr>
+											}
 											<tr>
 												<td class="title">- {{'Cash' | translate}}</td>
 												<td class="bold total">{{shiftData.CashAmount | number:'1.0-0'}}</td>
@@ -178,20 +181,22 @@
 												<td class="title">- {{'Transfer' | translate}}</td>
 												<td class="bold total">{{shiftData.TransferAmount | number:'1.0-0'}}</td>
 											</tr>
-											<tr *ngFor="let bank of shiftData.TotalRevenueTransfer">
+											@for (bank of shiftData.TotalRevenueTransfer; track bank) {
+											<tr>
 												<td class="title">&nbsp; &nbsp;(+){{bank.Code | translate}}</td>
 												<td class="bold total">{{bank.Total | number:'1.0-0'}}</td>
 											</tr>
-											@if(shiftData.ZalopayAppAmount>0){
+											} @if(shiftData.ZalopayAppAmount>0){
 											<tr>
 												<td class="title">- {{'Partner online' | translate}}</td>
 												<td class="bold total">{{shiftData.ZalopayAppAmount | number:'1.0-0'}}</td>
 											</tr>
-											<tr *ngFor="let bank of shiftData.TotalRevenuePartnerOnline">
+											@for (bank of shiftData.TotalRevenuePartnerOnline; track bank) {
+											<tr>
 												<td class="title">&nbsp; &nbsp;(+){{bank.Code | translate}}</td>
 												<td class="bold total">{{bank.Total | number:'1.0-0'}}</td>
 											</tr>
-											}
+											} }
 										</table>
 									</div>
 									<div class="table-info-top">
@@ -211,10 +216,12 @@
 												<td class="title">- {{'Discount' | translate}}</td>
 												<td class="bold total">{{shiftData.TotalDeduction | number:'1.0-0'}}</td>
 											</tr>
-											<tr *ngFor="let voucher of shiftData?.Vouchers">
+											@for (voucher of shiftData?.Vouchers; track voucher) {
+											<tr>
 												<td class="title">&nbsp;*{{voucher.Name | translate}}({{voucher.Count}})</td>
 												<td class="bold total">{{voucher.Total | number:'1.0-0'}}</td>
 											</tr>
+											}
 											<tr>
 												<td class="title">- {{'Avg of guest' | translate}}</td>
 												<td class="bold total">{{shiftData.AverageRevenueGuest | number:'1.0-0'}}</td>

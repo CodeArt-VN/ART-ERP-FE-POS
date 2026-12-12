@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { POS_MenuDetailProvider, POS_MenuProvider } from 'src/app/services/static/services.service';
@@ -10,6 +10,7 @@ import { environment } from 'src/environments/environment';
 	selector: 'app-pos-menu',
 	templateUrl: 'pos-menu.page.html',
 	styleUrls: ['pos-menu.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSMenuPage extends PageBase {

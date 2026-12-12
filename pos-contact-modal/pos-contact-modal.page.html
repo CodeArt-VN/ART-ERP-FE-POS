@@ -18,25 +18,19 @@
 				<ion-col>
 					<div class="c-control">
 						<label class="c-label" for="WorkPhone"
-							>{{'Work phone number' | translate}}
-							<span
-								*ngIf="!formGroup['controls'].WorkPhone.valid && !formGroup['controls'].WorkPhone.pending && (formGroup['controls'].WorkPhone.dirty || submitAttempt)"
-								ion-text
-								color="danger"
-								>(*)</span
-							>
+							>{{'Work phone number' | translate}} @if (!formGroup['controls'].WorkPhone.valid && !formGroup['controls'].WorkPhone.pending &&
+							(formGroup['controls'].WorkPhone.dirty || submitAttempt)) {
+							<span ion-text color="danger">(*)</span>
+							}
 						</label>
 						<input class="c-input" id="WorkPhone" formControlName="WorkPhone" type="text" />
 					</div>
 					<div class="c-control">
 						<label class="c-label" for="Name"
-							>{{'Full name'| translate}}
-							<span
-								*ngIf="!formGroup['controls'].Name.valid && !formGroup['controls'].Name.pending && (formGroup['controls'].Name.dirty || submitAttempt)"
-								ion-text
-								color="danger"
-								>(*)</span
-							>
+							>{{'Full name'| translate}} @if (!formGroup['controls'].Name.valid && !formGroup['controls'].Name.pending && (formGroup['controls'].Name.dirty ||
+							submitAttempt)) {
+							<span ion-text color="danger">(*)</span>
+							}
 						</label>
 						<input class="c-input" id="Name" formControlName="Name" type="text" />
 					</div>
@@ -51,8 +45,11 @@
 
 		<div slot="end">
 			<ion-button fill="outline" color="warning" (click)="closeModal()"> {{'Cancel' | translate}} </ion-button>
-			<ion-button *ngIf="IsBtnNew" [strong]="true" (click)="saveChange()"> {{'Add customer' | translate}} </ion-button>
-			<ion-button *ngIf="IsBtnApply" [strong]="true" (click)="Apply(true)"> {{'Apply' | translate}} </ion-button>
+			@if (IsBtnNew) {
+			<ion-button [strong]="true" (click)="saveChange()"> {{'Add customer' | translate}} </ion-button>
+			} @if (IsBtnApply) {
+			<ion-button [strong]="true" (click)="Apply(true)"> {{'Apply' | translate}} </ion-button>
+			}
 		</div>
 	</ion-toolbar>
 </ion-footer>

@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, Input } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, ModalController, NavController, NavParams } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController, NavParams } from '@ionic/angular/lazy';
 import { PaymentModalComponent } from 'src/app/modals/payment-modal/payment-modal.component';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
@@ -15,6 +15,7 @@ import { POSService } from '../.services/pos.service';
 	selector: 'app-pos-payment-modal',
 	templateUrl: './pos-payment-modal.page.html',
 	styleUrls: ['./pos-payment-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSPaymentModalPage extends PageBase {

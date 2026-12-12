@@ -1,8 +1,8 @@
-import { Component, DoCheck, HostListener } from '@angular/core';
+import { Component, DoCheck, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { PageBase } from 'src/app/page-base';
 import { POS_KitchenProvider, SALE_OrderDetailProvider, SALE_OrderProvider, SYS_ConfigProvider } from 'src/app/services/static/services.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular';
+import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular/lazy';
 import { ActivatedRoute } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { lib } from 'src/app/services/static/global-functions';
@@ -19,6 +19,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-pos-work-order-detail',
 	templateUrl: 'pos-work-order-detail.page.html',
 	styleUrls: ['pos-work-order-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
@@ -59,7 +60,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 		public printingService: PrintingService,
 		public posService: POSService,
 		public workOrderService: POS_WorkOrderService,
-		public sys_ConfigProvider: SYS_ConfigProvider,
+		public sys_ConfigProvider: SYS_ConfigProvider
 	) {
 		super();
 		this.pageConfig.ShowRefresh = false;
@@ -123,22 +124,19 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			return;
 		}
 
-		this.workOrderService.getService(this.id).then(
-			(data: any) => {
-				if (this.hasNewKitchenItems(this.orderList, data)) {
-					this.orderList = data;
-					const orderActionSave = this.getZone(this._selectZone)?.orders.find((o: any) => o.select);
-					this.loadedData();
-					this.setKeyOrders(this._selectZone);
-					const orderAction = this.getZone(this._selectZone)?.orders.find(o => o.id === orderActionSave.id && o.time === orderActionSave.time);
-					if (orderAction)
-						orderAction.select = true;
-					this.setKeyItems(this.getZone(this._selectZone)?.orders.find(o => o.select));
-				} else {
-					console.log('No new kitchen items for work order', this.id);
-				}
+		this.workOrderService.getService(this.id).then((data: any) => {
+			if (this.hasNewKitchenItems(this.orderList, data)) {
+				this.orderList = data;
+				const orderActionSave = this.getZone(this._selectZone)?.orders.find((o: any) => o.select);
+				this.loadedData();
+				this.setKeyOrders(this._selectZone);
+				const orderAction = this.getZone(this._selectZone)?.orders.find((o) => o.id === orderActionSave.id && o.time === orderActionSave.time);
+				if (orderAction) orderAction.select = true;
+				this.setKeyItems(this.getZone(this._selectZone)?.orders.find((o) => o.select));
+			} else {
+				console.log('No new kitchen items for work order', this.id);
 			}
-		);
+		});
 	}
 
 	private hasNewKitchenItems(oldOrders: any[], newOrders: any[]): boolean {
@@ -151,7 +149,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			if (oldOrders != newOrders) {
 				return true;
 			}
-		};
+		}
 
 		// Build map of existing line IDs and their statuses
 		const existingLines = new Map<number, string>();
@@ -261,14 +259,10 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			if (key === '0') {
 				this.backOrder();
 				this.removeKeyItems();
-			}
-			else if (key === 'Enter') {
-				if (this.actionMethod == '1')
-					this.changeStatusSelectingItems(zone);
-			}
-			else {
-				if (this.actionMethod == '0')
-					this.changeStatusItem(key);
+			} else if (key === 'Enter') {
+				if (this.actionMethod == '1') this.changeStatusSelectingItems(zone);
+			} else {
+				if (this.actionMethod == '0') this.changeStatusItem(key);
 				else if (this.actionMethod == '1') {
 					this.addListItemsChange(key);
 				}
@@ -280,21 +274,35 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 		if (this._selectOrder) {
 			const orderActions: any = {
 				'1': {
-					'1': () => { if (this.pageConfig.canReceive) this.changeStatusItemInOrder('1', '2') },
-					'2': () => { if (this.pageConfig.canReturn) this.changeStatusItemInOrder('1', '5') },
-					'3': () => { if (this.pageConfig.canReceive) this.changeStatusOrder('1', '2') },
+					'1': () => {
+						if (this.pageConfig.canReceive) this.changeStatusItemInOrder('1', '2');
+					},
+					'2': () => {
+						if (this.pageConfig.canReturn) this.changeStatusItemInOrder('1', '5');
+					},
+					'3': () => {
+						if (this.pageConfig.canReceive) this.changeStatusOrder('1', '2');
+					},
 				},
 				'2': {
-					'1': () => { if (this.pageConfig.canReady) this.changeStatusItemInOrder('2', '3') },
-					'2': () => { if (this.pageConfig.canReturn) this.changeStatusItemInOrder('2', '5') },
+					'1': () => {
+						if (this.pageConfig.canReady) this.changeStatusItemInOrder('2', '3');
+					},
+					'2': () => {
+						if (this.pageConfig.canReturn) this.changeStatusItemInOrder('2', '5');
+					},
 				},
 				'3': {
-					'1': () => { if (this.pageConfig.canServe) this.changeStatusItemInOrder('3', '4') },
+					'1': () => {
+						if (this.pageConfig.canServe) this.changeStatusItemInOrder('3', '4');
+					},
 					// '2': () => this.changeStatusOrder('3', '4'),
 				},
 				'5': {
-					'1': () => { if (this.pageConfig.canReorder) this.changeStatusItemInOrder('5', '1') },
-				}
+					'1': () => {
+						if (this.pageConfig.canReorder) this.changeStatusItemInOrder('5', '1');
+					},
+				},
 			};
 
 			if (key === '0') return this.backOrder();
@@ -343,44 +351,46 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 	private getOrders(data: any): POSWorkOrder[] {
 		const statuses = this.zones.map((d: any) => d.name);
 
-		const listPOSWorkOrder: POSWorkOrder[] = data.flatMap((order: any) => {
-			const groups = Object.entries(
-				order.OrderLines.reduce((acc: any, cur: any) => {
-					// chỉ lấy status nằm trong statuses
-					if (!statuses.includes(cur.Status)) return acc;
+		const listPOSWorkOrder: POSWorkOrder[] = data
+			.flatMap((order: any) => {
+				const groups = Object.entries(
+					order.OrderLines.reduce((acc: any, cur: any) => {
+						// chỉ lấy status nằm trong statuses
+						if (!statuses.includes(cur.Status)) return acc;
 
-					const timeKey = Math.floor(new Date(cur.SavedTime).getTime() / 1000);
-					const key = `${timeKey}_${cur.Status}`; // 👈 group theo time + status
+						const timeKey = Math.floor(new Date(cur.SavedTime).getTime() / 1000);
+						const key = `${timeKey}_${cur.Status}`; // 👈 group theo time + status
 
-					if (!acc[key]) acc[key] = [];
-					acc[key].push(cur);
+						if (!acc[key]) acc[key] = [];
+						acc[key].push(cur);
 
-					return acc;
-				}, {})
-			);
+						return acc;
+					}, {})
+				);
 
-			return groups.map(([key, items]: any) => {
-				const [time, status] = key.split('_');
+				return groups.map(([key, items]: any) => {
+					const [time, status] = key.split('_');
 
-				return {
-					id: order.Id,
-					key: '0',
-					table: order.Tables,
-					status: status, // 👈 đúng status của group
-					select: false,
-					time: new Date(Number(time) * 1000).toISOString(),
-					items: items.map((v: any) => ({
-						IDItem: v.IDItem,
-						Id: v.Id,
+					return {
+						id: order.Id,
 						key: '0',
-						name: v.Name,
-						qty: v.ShippedQuantity,
-						code: v.Code,
+						table: order.Tables,
+						status: status, // 👈 đúng status của group
 						select: false,
-					})),
-				};
-			});
-		}).filter((f: any) => f.items.length > 0);
+						time: new Date(Number(time) * 1000).toISOString(),
+						items: items.map((v: any) => ({
+							IDItem: v.IDItem,
+							Id: v.Id,
+							key: '0',
+							name: v.Name,
+							qty: v.ShippedQuantity,
+							code: v.Code,
+							select: false,
+						})),
+					};
+				});
+			})
+			.filter((f: any) => f.items.length > 0);
 
 		// Sắp xếp theo time từ nhỏ đến lớn (ascending)
 		return listPOSWorkOrder.sort((a, b) => {
@@ -399,23 +409,22 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 		if (zone?.orders.length === 0) return;
 		this._selectZone = zoneId;
 
-		this.zones.forEach(z => {
-			z.orders.forEach(o => {
+		this.zones.forEach((z) => {
+			z.orders.forEach((o) => {
 				o.select = false;
 			});
-		})
+		});
 
 		let order: POSWorkOrder;
 		if (this._useKeyboard) {
-			zone.orders.forEach(o => {
+			zone.orders.forEach((o) => {
 				if (o.key === key) {
 					o.select = true;
 					this._selectOrder = true;
 					order = o;
 					if (this.actionMethod == '0') {
 						this._selectItem = false;
-					}
-					else {
+					} else {
 						this._selectItem = true;
 						this.setKeyItems(order);
 					}
@@ -423,17 +432,15 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 					o.select = false;
 				}
 			});
-		}
-		else {
-			zone.orders.forEach(o => {
+		} else {
+			zone.orders.forEach((o) => {
 				if (o.id === key.id && o.time === key.time) {
 					o.select = true;
 					this._selectOrder = true;
 					order = o;
 					if (this.actionMethod == '0') {
 						this._selectItem = false;
-					}
-					else {
+					} else {
 						this._selectItem = true;
 					}
 				} else {
@@ -453,25 +460,30 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			if (!this._useKeyboard) {
 				this._selectOrder = false;
 
-				this.zones.forEach((z) => z.orders.forEach(o => {
-					o.select = false;
-				}));
+				this.zones.forEach((z) =>
+					z.orders.forEach((o) => {
+						o.select = false;
+					})
+				);
 				this._selectZone = '0';
 			}
 
 			if (this.actionMethod == '1') {
 				this._selectOrder = false;
-				this.zones.forEach((z) => z.orders.forEach(o => {
-					o.select = false;
-				}));
+				this.zones.forEach((z) =>
+					z.orders.forEach((o) => {
+						o.select = false;
+					})
+				);
 			}
-		}
-		else {
+		} else {
 			this._selectOrder = false;
 
-			this.zones.forEach((z) => z.orders.forEach(o => {
-				o.select = false;
-			}));
+			this.zones.forEach((z) =>
+				z.orders.forEach((o) => {
+					o.select = false;
+				})
+			);
 			if (!this._useKeyboard) {
 				this._selectZone = '0';
 			}
@@ -482,7 +494,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 
 	changeStatusItemInOrder(fromZoneId: string, toZoneId: string) {
 		event?.stopPropagation();
-		const order = this.getZone(fromZoneId).orders.find(o => o.select);
+		const order = this.getZone(fromZoneId).orders.find((o) => o.select);
 		if (!order) return;
 		this._selectItem = true;
 		this._fromZoneId = fromZoneId;
@@ -500,16 +512,15 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 		}
 
 		if (this._selectOrder) {
-			const orderFrom = this.getZone(fromZoneId)?.orders.find(o => o.select);
+			const orderFrom = this.getZone(fromZoneId)?.orders.find((o) => o.select);
 			if (!orderFrom) return;
 
 			let order: POSWorkOrder;
-			const orderTo = this.getZone(toZoneId)?.orders.find(o => o.id === orderFrom.id && o.time == orderFrom.time);
+			const orderTo = this.getZone(toZoneId)?.orders.find((o) => o.id === orderFrom.id && o.time == orderFrom.time);
 			if (orderTo) {
 				order = orderTo;
-			}
-			else {
-				order = lib.cloneObject(this.getZone(fromZoneId)?.orders.find(o => o.select));
+			} else {
+				order = lib.cloneObject(this.getZone(fromZoneId)?.orders.find((o) => o.select));
 				if (!order) return;
 				order.status = this.getZone(toZoneId).name;
 				order.select = false;
@@ -537,8 +548,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			});
 
 			if (order.items.length > 0) {
-				if (!orderTo)
-					this.getZone(toZoneId)?.orders.push(order);
+				if (!orderTo) this.getZone(toZoneId)?.orders.push(order);
 			}
 
 			if (listSplice.length > 0) {
@@ -566,16 +576,15 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 		const fromZoneId = this._fromZoneId;
 		const toZoneId = this._toZoneId;
 		if (this._selectOrder) {
-			const orderFrom = this.getZone(fromZoneId)?.orders.find(o => o.select);
+			const orderFrom = this.getZone(fromZoneId)?.orders.find((o) => o.select);
 			if (!orderFrom) return;
 
 			let order: POSWorkOrder;
-			const orderTo = this.getZone(toZoneId)?.orders.find(o => o.id === orderFrom.id && o.time == orderFrom.time);
+			const orderTo = this.getZone(toZoneId)?.orders.find((o) => o.id === orderFrom.id && o.time == orderFrom.time);
 			if (orderTo) {
 				order = orderTo;
-			}
-			else {
-				order = lib.cloneObject(this.getZone(fromZoneId)?.orders.find(o => o.select));
+			} else {
+				order = lib.cloneObject(this.getZone(fromZoneId)?.orders.find((o) => o.select));
 				if (!order) return;
 				order.status = this.getZone(toZoneId).name;
 				order.select = false;
@@ -585,16 +594,14 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			let itemInOrderTo;
 			let itemClone;
 			if (this._useKeyboard) {
-				itemClone = orderFrom.items.find((i: POSWorkOrderItem) => i.key === key)
-			}
-			else {
-				itemClone = orderFrom.items.find((i: POSWorkOrderItem) => i.IDItem === key)
+				itemClone = orderFrom.items.find((i: POSWorkOrderItem) => i.key === key);
+			} else {
+				itemClone = orderFrom.items.find((i: POSWorkOrderItem) => i.IDItem === key);
 			}
 
 			if (itemClone) {
 				itemInOrderTo = lib.cloneObject(itemClone);
-			}
-			else {
+			} else {
 				return;
 			}
 
@@ -602,14 +609,12 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			itemInOrderTo.key = '0';
 			itemInOrderTo.select = true;
 			order.items.push(itemInOrderTo);
-			if (!orderTo)
-				this.getZone(toZoneId)?.orders.push(order);
+			if (!orderTo) this.getZone(toZoneId)?.orders.push(order);
 
 			let index;
 			if (this._useKeyboard) {
 				index = orderFrom.items.findIndex((i: POSWorkOrderItem) => i.key === key);
-			}
-			else {
+			} else {
 				index = orderFrom.items.findIndex((i: POSWorkOrderItem) => i.IDItem === key);
 			}
 			if (index !== -1) {
@@ -624,11 +629,11 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			let orderResult = [];
 			if (fromZoneId == '1') {
 				let _changeAllOfThisItem = false;
-				this.getZone(fromZoneId)?.orders.forEach(o => {
+				this.getZone(fromZoneId)?.orders.forEach((o) => {
 					if (o.id == order.id && o.time == order.time) {
 						return;
 					}
-					if (o.items.some(s => s.IDItem === itemInOrderTo.IDItem)) _changeAllOfThisItem = true;
+					if (o.items.some((s) => s.IDItem === itemInOrderTo.IDItem)) _changeAllOfThisItem = true;
 				});
 
 				let confirmed = false;
@@ -651,22 +656,21 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 
 	changeAllOfThisItem(itemId: string, order: POSWorkOrder) {
 		let orderList = [];
-		this.getZone('1')?.orders.forEach(o => {
+		this.getZone('1')?.orders.forEach((o) => {
 			if (o.id === order.id && o.time == order.time) {
 				return;
 			}
-			o.items.forEach(i => {
+			o.items.forEach((i) => {
 				if (i.IDItem === itemId) {
 					const orderWaiting = o;
 					if (!orderWaiting) return;
 
 					let order;
-					const orderInProgress = this.getZone('2')?.orders.find(o => o.id == orderWaiting.id && o.time == orderWaiting.time);
+					const orderInProgress = this.getZone('2')?.orders.find((o) => o.id == orderWaiting.id && o.time == orderWaiting.time);
 					// console.log('orderInProgress', orderWaiting.id, orderInProgress);
 					if (orderInProgress) {
 						order = orderInProgress;
-					}
-					else {
+					} else {
 						order = lib.cloneObject(o);
 						if (!order) return;
 						order.status = this.getZone('2').name;
@@ -679,8 +683,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 					itemInprogress.key = '0';
 					itemInprogress.select = true;
 					order.items.push(itemInprogress);
-					if (!orderInProgress)
-						this.getZone('2')?.orders.push(order);
+					if (!orderInProgress) this.getZone('2')?.orders.push(order);
 
 					const index = orderWaiting.items.findIndex((i: POSWorkOrderItem) => i.IDItem === itemId);
 					if (index !== -1) {
@@ -699,12 +702,12 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 
 	changeStatusOrder(fromZoneId: string, toZoneId: string) {
 		event?.stopPropagation();
-		const orderWaiting = this.getZone(fromZoneId)?.orders.find(o => o.select);
+		const orderWaiting = this.getZone(fromZoneId)?.orders.find((o) => o.select);
 		if (!orderWaiting) return;
-		const order = lib.cloneObject(this.getZone(fromZoneId)?.orders.find(o => o.select));
+		const order = lib.cloneObject(this.getZone(fromZoneId)?.orders.find((o) => o.select));
 		if (!order) return;
 
-		let orderInProgress = this.getZone(toZoneId)?.orders.find(o => o.id == order.id && o.time == order.time);
+		let orderInProgress = this.getZone(toZoneId)?.orders.find((o) => o.id == order.id && o.time == order.time);
 		if (!orderInProgress) {
 			order.status = this.getZone(toZoneId).name;
 			order.select = false;
@@ -728,9 +731,9 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 		}
 
 		const orderResult = [];
-		orderInProgress.items.forEach(i => {
+		orderInProgress.items.forEach((i) => {
 			let postDTO = { Id: i.Id, Status: this.getZone(toZoneId).name, Code: i.code };
-			orderResult.push(postDTO)
+			orderResult.push(postDTO);
 		});
 		this.workOrderService.changeStatus(orderResult).then();
 
@@ -740,10 +743,10 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 	removeOrder(zoneId: string) {
 		let zone = this.getZone(zoneId);
 		if (!zone) return;
-		let listSplice = []
+		let listSplice = [];
 		zone.orders.forEach((order) => {
 			if (order.items.length == 0) {
-				const index = zone.orders.findIndex(o => o.id == order.id && o.time == order.time);
+				const index = zone.orders.findIndex((o) => o.id == order.id && o.time == order.time);
 				listSplice.push(index);
 			}
 		});
@@ -758,8 +761,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			this._selectZone = '0';
 			this._fromZoneId = '0';
 			this._fromZoneId = '0';
-			if (this._useKeyboard)
-				this.setKeyOrders(zoneId);
+			if (this._useKeyboard) this.setKeyOrders(zoneId);
 		}
 	}
 
@@ -772,8 +774,8 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 	}
 
 	removeKeyItems() {
-		const order = this.getZone(this._selectZone)?.orders.find(o => o.select);
-		if (!order) return
+		const order = this.getZone(this._selectZone)?.orders.find((o) => o.select);
+		if (!order) return;
 		order.items?.forEach((o, i) => {
 			o.key = '0';
 		});
@@ -783,11 +785,9 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 		if (zoneId === '0') return;
 		if (this._useKeyboard) {
 			if (this._selectZone === zoneId) {
-				this.getZone(zoneId).orders
-					.forEach((o, i) => o.key = (i + 1).toString());
+				this.getZone(zoneId).orders.forEach((o, i) => (o.key = (i + 1).toString()));
 			} else {
-				this.getZone(zoneId).orders
-					.forEach((o, i) => o.select = false);
+				this.getZone(zoneId).orders.forEach((o, i) => (o.select = false));
 			}
 		}
 	}
@@ -814,7 +814,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 	}
 
 	getZone(zoneId: string) {
-		return this.zones.find(z => z.id === zoneId);
+		return this.zones.find((z) => z.id === zoneId);
 	}
 
 	getTimeDiff(createdAt: Date | number) {
@@ -849,13 +849,13 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 				buttons: [
 					{
 						text: '[1] Đồng ý',
-						handler: () => resolve(true)  // Trả về true
+						handler: () => resolve(true), // Trả về true
 					},
 					{
 						text: '[2] Hủy',
-						handler: () => resolve(false) // Trả về false
-					}
-				]
+						handler: () => resolve(false), // Trả về false
+					},
+				],
 			});
 
 			// Xử lý phím tắt
@@ -897,7 +897,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 				this.env.translateResource('[1] Serve'),
 				this.env.translateResource('[1] Reorder'),
 				this.env.translateResource('pos.alert.selection'),
-				this.env.translateResource('pos.alert.choose_action')
+				this.env.translateResource('pos.alert.choose_action'),
 			]);
 
 			let keyHandler;
@@ -906,14 +906,14 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 			// Luôn có button Cancel
 			createButtons.push({
 				text: cancelLabel,
-				handler: () => resolve(0)
+				handler: () => resolve(0),
 			});
 			if (fromZoneId == '1') {
 				// Thêm button Receive nếu có quyền
 				if (this.pageConfig.canReceive) {
 					createButtons.push({
 						text: receiveLabel,
-						handler: () => resolve(2)
+						handler: () => resolve(2),
 					});
 				}
 
@@ -921,7 +921,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 				if (this.pageConfig.canReturn) {
 					createButtons.push({
 						text: returnLabel,
-						handler: () => resolve(5)
+						handler: () => resolve(5),
 					});
 				}
 
@@ -944,19 +944,18 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 						resolve(0);
 					}
 				};
-			}
-			else if (fromZoneId == '2') {
+			} else if (fromZoneId == '2') {
 				if (this.pageConfig.canReady) {
 					createButtons.push({
 						text: readyLabel,
-						handler: () => resolve(3)
+						handler: () => resolve(3),
 					});
 				}
 
 				if (this.pageConfig.canReturn) {
 					createButtons.push({
 						text: returnLabel,
-						handler: () => resolve(5)
+						handler: () => resolve(5),
 					});
 				}
 
@@ -979,19 +978,18 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 						resolve(0);
 					}
 				};
-			}
-			else if (fromZoneId == '3') {
+			} else if (fromZoneId == '3') {
 				if (this.pageConfig.canServe) {
 					createButtons.push({
 						text: serveLabel,
-						handler: () => resolve(4)
+						handler: () => resolve(4),
 					});
 				}
 
 				this.currentAlert = await this.alertCtrl.create({
 					header: 'Lựa chọn',
 					message: 'Hãy chọn thao tác muốn thực hiện',
-					buttons: createButtons
+					buttons: createButtons,
 				});
 
 				// Xử lý phím tắt
@@ -1008,7 +1006,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 				if (this.pageConfig.canReorder) {
 					createButtons.push({
 						text: reorderLabel,
-						handler: () => resolve(1)
+						handler: () => resolve(1),
 					});
 				}
 
@@ -1017,14 +1015,14 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 					message: 'Hãy chọn thao tác muốn thực hiện',
 					buttons: [
 						{
-							text: "[1] Reorder",
-							handler: () => resolve(1)
+							text: '[1] Reorder',
+							handler: () => resolve(1),
 						},
 						{
 							text: '[0] Cancel',
-							handler: () => resolve(0)
-						}
-					]
+							handler: () => resolve(0),
+						},
+					],
 				});
 
 				// Xử lý phím tắt
@@ -1060,11 +1058,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 		const doc: any = document;
 		const docEl: any = document.documentElement;
 
-		if (
-			!doc.fullscreenElement &&
-			!doc.webkitFullscreenElement &&
-			!doc.msFullscreenElement
-		) {
+		if (!doc.fullscreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
 			if (docEl.requestFullscreen) {
 				docEl.requestFullscreen();
 			} else if (docEl.webkitRequestFullscreen) {
@@ -1111,7 +1105,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 	async printReceipt(order: POSWorkOrder): Promise<any> {
 		this.orderPrint = this.getPrintOrder(order);
 		// Chờ DOM cập nhật sau khi gán orderPrint
-		await new Promise(resolve => setTimeout(resolve, 0));
+		await new Promise((resolve) => setTimeout(resolve, 0));
 		const content = document.getElementById(`print-area-${order.id}`);
 		if (!content) {
 			console.error(`Không tìm thấy phần tử in cho order ${order.id}`);
@@ -1135,7 +1129,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 					printJobs.push(data);
 				}
 			}
-		})
+		});
 
 		if (printJobs.length === 0) {
 			console.warn('Không có job in hợp lệ');
@@ -1187,7 +1181,7 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 							i.select = true;
 						}
 					}
-				})
+				});
 			});
 		}
 
@@ -1197,32 +1191,33 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 	addListItemsChange(key: string) {
 		let item;
 		if (this._useKeyboard) {
-			item = this.getZone(this._selectZone).orders.find((o) => o.select).items.find((i) => i.key == key)
+			item = this.getZone(this._selectZone)
+				.orders.find((o) => o.select)
+				.items.find((i) => i.key == key);
 			if (item) {
 				const k = this.listItemsChange.includes(key);
 				if (k) {
-					const index = this.listItemsChange.findIndex(k => k == key)
+					const index = this.listItemsChange.findIndex((k) => k == key);
 					if (index !== -1) {
-						this.listItemsChange.splice(index, 1)
+						this.listItemsChange.splice(index, 1);
 					}
-				}
-				else {
+				} else {
 					this.listItemsChange.push(key);
 				}
 			}
-		}
-		else {
+		} else {
 			if (this._selectZone == '0') return;
-			item = this.getZone(this._selectZone).orders.find((o) => o.select).items.find((i) => i.IDItem == key)
+			item = this.getZone(this._selectZone)
+				.orders.find((o) => o.select)
+				.items.find((i) => i.IDItem == key);
 			if (item) {
 				const k = this.listItemsChange.includes(key);
 				if (k) {
-					const index = this.listItemsChange.findIndex(k => k == key)
+					const index = this.listItemsChange.findIndex((k) => k == key);
 					if (index !== -1) {
-						this.listItemsChange.splice(index, 1)
+						this.listItemsChange.splice(index, 1);
 					}
-				}
-				else {
+				} else {
 					this.listItemsChange.push(key);
 				}
 			}
@@ -1232,19 +1227,24 @@ export class POSWorkOrderDetailPage extends PageBase implements DoCheck {
 	onMethodChange(e) {
 		let config = this.workorderConfig.find((c) => c.Code == 'POSWorkOrderMethod');
 		config.Value = JSON.stringify(this.optionMethod.Code);
-		this.sys_ConfigProvider.save(config).then().catch((err) => {
-			return;
-		});
+		this.sys_ConfigProvider
+			.save(config)
+			.then()
+			.catch((err) => {
+				return;
+			});
 		this.actionMethod = this.optionMethod.Code;
 	}
 
 	onPrintStatusChange(e) {
 		let config = this.workorderConfig.find((c) => c.Code == 'POSWorkOrderPrintStatus');
 		config.Value = JSON.stringify(this.optionPrintStatus.Code);
-		this.sys_ConfigProvider.save(config).then().catch((err) => {
-			return;
-		});
+		this.sys_ConfigProvider
+			.save(config)
+			.then()
+			.catch((err) => {
+				return;
+			});
 		this.printZone = this.optionPrintStatus.Code;
 	}
 }
-

@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -20,16 +20,17 @@ import { POSService } from '../.services/pos.service';
 	selector: 'app-pos-shift-detail',
 	templateUrl: './pos-shift-detail.page.html',
 	styleUrls: ['./pos-shift-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSShiftDetailPage extends PageBase {
 	formGroup: FormGroup;
 	defaultPrinter;
 	_staffDataSource = this.buildSelectDataSource((term) => {
-		return this.staffProvider.search({ Take: 20, Skip: 0, Keyword: term  });
+		return this.staffProvider.search({ Take: 20, Skip: 0, Keyword: term });
 	});
 	_staffReceiveDataSource = this.buildSelectDataSource((term) => {
-		return this.staffProvider.search({ Take: 20, Skip: 0, Keyword: term  });
+		return this.staffProvider.search({ Take: 20, Skip: 0, Keyword: term });
 	});
 	confirmingRequest = false;
 	constructor(
@@ -114,8 +115,8 @@ export class POSShiftDetailPage extends PageBase {
 		if (this.item._ClosingStaff) {
 			this._staffDataSource.selected.push(this.item._ClosingStaff);
 		}
-		if(this.posService.systemConfig.POSPrintingFontSize){
-			this.printCss = '*{--font-size : '+ this.posService.systemConfig.POSPrintingFontSize + 'px;}';
+		if (this.posService.systemConfig.POSPrintingFontSize) {
+			this.printCss = '*{--font-size : ' + this.posService.systemConfig.POSPrintingFontSize + 'px;}';
 		}
 		this._staffDataSource.selected = [...this._staffDataSource.selected];
 		this._staffDataSource.initSearch();
@@ -162,8 +163,6 @@ export class POSShiftDetailPage extends PageBase {
 	}
 
 	getDefaultPrinter() {
-		
-
 		return new Promise((resolve, reject) => {
 			this.env.getStorage('POSTerminalConfig').then((data) => {
 				if (data && data.defaultPrinter) {
@@ -273,8 +272,8 @@ export class POSShiftDetailPage extends PageBase {
 				this.shiftData.AverageRevenueBill = this.shiftData.TotalAfterTax / orders.data.length;
 				this.shiftData.AverageRevenueGuest =
 					this.shiftData.TotalAfterTax / orders.data.filter((o) => o.OrderStatus == 'Done').reduce((sum, order) => sum + (order._Order?.NumberOfGuests || 0), 0);
-				this.shiftData.TotalBillInit = Math.min(...orders.data.map((o)=>o._Order.DailyBillNo?? 0));
-				this.shiftData.TotalBillLastest = Math.max(...orders.data.map((o)=>o._Order.DailyBillNo?? 0));
+				this.shiftData.TotalBillInit = Math.min(...orders.data.map((o) => o._Order.DailyBillNo ?? 0));
+				this.shiftData.TotalBillLastest = Math.max(...orders.data.map((o) => o._Order.DailyBillNo ?? 0));
 				this.shiftData.TotalDeduction = orders.data
 					.filter((o) => o.OrderStatus == 'Done')
 					.reduce((sum, order) => {
@@ -332,7 +331,6 @@ export class POSShiftDetailPage extends PageBase {
 			let data = this.printPrepare('bill', [this.defaultPrinter], jobName);
 			this.printingService.print([data]);
 		}, 50);
-		
 	}
 	printPrepare(element, printers, jobName = '') {
 		let content = document.getElementById(element);

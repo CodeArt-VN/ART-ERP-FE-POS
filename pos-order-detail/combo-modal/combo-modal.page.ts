@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, Input, OnInit } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
 import { SALE_OrderProvider } from 'src/app/services/static/services.service';
@@ -9,6 +9,7 @@ import { FormBuilder } from '@angular/forms';
 	selector: 'app-combo-modal',
 	templateUrl: './combo-modal.page.html',
 	styleUrls: ['./combo-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ComboModalPage implements OnInit {

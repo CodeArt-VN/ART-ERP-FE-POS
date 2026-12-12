@@ -1,6 +1,6 @@
 import { POSForCustomerService } from 'src/app/pages/POS/.services/pos-for-customer.service';
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -16,6 +16,7 @@ import { POSForCustomerPaymentModalPage } from '../payment/pos-payment-modal.pag
 	selector: 'app-pos-customer-order',
 	templateUrl: './pos-customer-order.page.html',
 	styleUrls: ['./pos-customer-order.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSCustomerOrderPage extends PageBase {
@@ -836,16 +837,15 @@ export class POSCustomerOrderPage extends PageBase {
 	}
 
 	async reloadTable(IDTable) {
-		await this.posForCustomerService
-			.table(IDTable, this.query)
-			.then((result: any) => {
-				this.Table = result;
-			});
+		await this.posForCustomerService.table(IDTable, this.query).then((result: any) => {
+			this.Table = result;
+		});
 	}
 
 	private getMenu() {
 		return new Promise((resolve, reject) => {
-			this.posForCustomerService.menu(this.query)
+			this.posForCustomerService
+				.menu(this.query)
 				.then((resp: any) => {
 					let menuList = resp;
 					menuList.forEach((m: any) => {
@@ -865,7 +865,8 @@ export class POSCustomerOrderPage extends PageBase {
 
 	private getTable() {
 		return new Promise((resolve, reject) => {
-			this.posForCustomerService.table(this.idTable, this.query)
+			this.posForCustomerService
+				.table(this.idTable, this.query)
 				.then((result: any) => {
 					resolve(result);
 				})
@@ -877,7 +878,8 @@ export class POSCustomerOrderPage extends PageBase {
 
 	private getDeal() {
 		return new Promise((resolve, reject) => {
-			this.posForCustomerService.deal(this.query)
+			this.posForCustomerService
+				.deal(this.query)
 				.then((result: any) => {
 					resolve(result);
 				})
@@ -889,7 +891,8 @@ export class POSCustomerOrderPage extends PageBase {
 
 	private getBranch(id) {
 		return new Promise((resolve, reject) => {
-			this.posForCustomerService.branch(id, this.query)
+			this.posForCustomerService
+				.branch(id, this.query)
 				.then((result: any) => {
 					this.Branch = result;
 					resolve(result);
@@ -1398,7 +1401,8 @@ export class POSCustomerOrderPage extends PageBase {
 	}
 
 	async checkOrderOfTable(IDTable) {
-		await this.posForCustomerService.orderOfTable(IDTable, this.query)
+		await this.posForCustomerService
+			.orderOfTable(IDTable, this.query)
 			.then((result) => {
 				if (result) {
 					this.id = result;

@@ -1,5 +1,5 @@
-import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { POS_TableGroupProvider, POS_TableProvider } from 'src/app/services/static/services.service';
@@ -10,6 +10,7 @@ import { POSTableGroupDetailPage } from '../pos-table-group-detail/pos-table-gro
 	selector: 'app-pos-table',
 	templateUrl: 'pos-table.page.html',
 	styleUrls: ['pos-table.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSTablePage extends PageBase {

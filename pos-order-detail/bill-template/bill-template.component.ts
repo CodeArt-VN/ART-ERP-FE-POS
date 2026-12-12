@@ -1,4 +1,4 @@
-﻿import { Component, ElementRef, Input, ViewChild } from '@angular/core';
+﻿import { Component, ElementRef, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 type DealPrintSummary = {
 	Name: string;
 	Quantity: number;
@@ -14,6 +14,7 @@ type BillLinePriceInfo = {
 	selector: 'app-bill-template',
 	templateUrl: './bill-template.component.html',
 	styleUrls: ['./bill-template.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class BillTemplateComponent {
@@ -41,9 +42,7 @@ export class BillTemplateComponent {
 	}
 
 	get successPaymentList(): any[] {
-		return (this.paymentList || []).filter(
-			(payment) => payment?.IncomingPayment?.Status === 'Success'
-		);
+		return (this.paymentList || []).filter((payment) => payment?.IncomingPayment?.Status === 'Success');
 	}
 
 	getBillNativeElement(): HTMLElement | null {

@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -9,6 +9,7 @@ import { POS_MemoProvider } from 'src/app/services/static/services.service';
 	selector: 'app-pos-memo-modal',
 	templateUrl: './pos-memo-modal.page.html',
 	styleUrls: ['./pos-memo-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSMemoModalPage extends PageBase {

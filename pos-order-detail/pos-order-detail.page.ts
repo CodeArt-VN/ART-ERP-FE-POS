@@ -1,6 +1,6 @@
 import { BANK_IncomingPaymentService } from 'src/app/pages/ACCOUNTANT/.services/bank-incoming-payment.service';
-import { Component, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular';
+import { Component, ElementRef, ViewChild, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -53,6 +53,7 @@ import type { NfcScanResolveResult } from 'src/app/modals/nfc-qrcode-scanner-mod
 	selector: 'app-pos-order-detail',
 	templateUrl: './pos-order-detail.page.html',
 	styleUrls: ['./pos-order-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSOrderDetailPage extends PageBase implements CanComponentDeactivate {
@@ -637,7 +638,8 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 	}
 
 	private CheckPOSNewOrderLines() {
-		this.posService.checkPOSNewOrderLines(this.query)
+		this.posService
+			.checkPOSNewOrderLines(this.query)
 			.then(async (results: any) => {
 				if (results) {
 					let orderNotification = this.notifications.filter(
@@ -940,7 +942,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 						.then((_) => {
 							this.openCancellationReason(line, reduceQuantity);
 						})
-						.catch((_) => { });
+						.catch((_) => {});
 				} else {
 					this.env.showMessage('Item has been sent to Bar/Kitchen');
 					return;
@@ -1017,7 +1019,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 								],
 							});
 						})
-						.catch((_) => { });
+						.catch((_) => {});
 				} else {
 					if (this.pageConfig.canDeleteItems) {
 						this.env
@@ -1055,7 +1057,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 									],
 								});
 							})
-							.catch((_) => { });
+							.catch((_) => {});
 					} else {
 						this.env.showMessage('This account does not have permission to delete products!', 'warning');
 					}
@@ -1513,7 +1515,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 								});
 						}
 					})
-					.catch((_) => { });
+					.catch((_) => {});
 			} else {
 				let cancelData: any = {
 					Code: data.Code,
@@ -1548,7 +1550,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 								});
 						}
 					})
-					.catch((_) => { });
+					.catch((_) => {});
 			}
 		}
 	}
@@ -1559,14 +1561,14 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 				await this.env
 					.showPrompt('Do you want to send the order to bar/kitchen?', null, 'Announcement')
 					.then(() => this.sendKitchenWithoutPrint())
-					.catch(() => { });
+					.catch(() => {});
 			}
 		} else {
 			if (this.item.OrderLines.some((i) => i._undeliveredQuantity > 0)) {
 				await this.env
 					.showPrompt('Do you want to print the order for bar/kitchen?', null, 'Announcement')
 					.then(() => this.sendKitchen())
-					.catch(() => { });
+					.catch(() => {});
 			}
 		}
 	}
@@ -1582,7 +1584,8 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 			// No changes to save
 			let invalidControls = this.findInvalidControlsRecursive(this.formGroup);
 			if (invalidControls.length > 0) {
-				this.env.showMessage('Please recheck control(s): {value}', 'warning', invalidControls.join(' | ')); this.env.showMessage('Please recheck control(s): {value}', 'warning', invalidControls.join(' | '));
+				this.env.showMessage('Please recheck control(s): {value}', 'warning', invalidControls.join(' | '));
+				this.env.showMessage('Please recheck control(s): {value}', 'warning', invalidControls.join(' | '));
 			}
 			await this.checkItemNotSendKitchen();
 		}
@@ -2094,7 +2097,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 					if (itemsNeedUserDecision.length > 0) {
 						dog && console.log('⚠️ Asking user about failed items...');
 						this.askUserAboutFailedItems(itemsNeedUserDecision, fullSuccessItems)
-							.then((finalItemsToUpdate: any[]) => {
+							.then((finalItemsToUpdate: any) => {
 								// User đã quyết định → Save 1 lần duy nhất
 								dog && console.log('💾 Saving all items at once:', finalItemsToUpdate.length, 'items');
 								this.savePrintResults(finalItemsToUpdate)
@@ -2339,11 +2342,9 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 		const Debt = this.item.Debt;
 		let postDTO = { Id: this.item.Id, Code: 'Scheduled', Debt: Debt };
 
-		this.posService
-			.toggleBillStatus(postDTO)
-			.then((savedItem: any) => {
-				this.refresh();
-			});
+		this.posService.toggleBillStatus(postDTO).then((savedItem: any) => {
+			this.refresh();
+		});
 	}
 
 	async lockOrder() {
@@ -2354,18 +2355,16 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 			Code: 'TemporaryBill',
 			Debt: Debt,
 		};
-		this.posService
-			.toggleBillStatus(postDTO)
-			.then((savedItem: any) => {
-				dog && console.log('getQRPayment', savedItem);
-				this.item.Status = 'TemporaryBill';
-				this.formGroup.controls.Status.setValue('TemporaryBill');
-				this.GenQRCode(savedItem)
-					.then(() => {
-						if (this.posService.systemConfig.POSEnablePrintTemporaryBill) this.sendPrint('TemporaryBill');
-					})
-					.catch(() => { });
-			});
+		this.posService.toggleBillStatus(postDTO).then((savedItem: any) => {
+			dog && console.log('getQRPayment', savedItem);
+			this.item.Status = 'TemporaryBill';
+			this.formGroup.controls.Status.setValue('TemporaryBill');
+			this.GenQRCode(savedItem)
+				.then(() => {
+					if (this.posService.systemConfig.POSEnablePrintTemporaryBill) this.sendPrint('TemporaryBill');
+				})
+				.catch(() => {});
+		});
 
 		this.scheduleAutoApply();
 	}
@@ -2698,7 +2697,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 		line.StatusColor = lib.getAttrib(line.Status, this.posService.dataSource.orderDetailStatusList, 'Color', '--', 'Code');
 	}
 
-	patchOrderLines() { }
+	patchOrderLines() {}
 
 	private addOrderLine(line) {
 		let groups = <FormArray>this.formGroup.controls.OrderLines;
@@ -3061,7 +3060,8 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 
 	private getPayments() {
 		return new Promise((resolve, reject) => {
-			this.incomingPaymentService.listBySaleOrder({ IDSaleOrder: this.item.Id })
+			this.incomingPaymentService
+				.listBySaleOrder({ IDSaleOrder: this.item.Id })
 				.then((result: any) => {
 					const nextList = Array.isArray(result) ? result : [];
 					nextList.forEach((e) => {
@@ -3078,7 +3078,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 					let HasIncomingPayment = false;
 					if (nextList.length > 0) {
 						HasIncomingPayment = true;
-					};
+					}
 					if (!Array.isArray(this.paymentList)) this.paymentList = [];
 					this.paymentList.splice(0, this.paymentList.length, ...nextList);
 					let PaidAmounted = this.paymentList
@@ -3161,7 +3161,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 					changed.Status = 'Done';
 					this.setOrderValue(changed, true);
 				})
-				.catch((_) => { });
+				.catch((_) => {});
 		} else {
 			this.item.OrderLines.forEach((line) => {
 				if (this.checkDoneLineStatusList.indexOf(line.Status) == -1) {
@@ -3301,9 +3301,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 	}
 
 	private async scanQRCodeFromModal() {
-		const { NfcQrcodeScannerModalComponent } = await import(
-			'src/app/modals/nfc-qrcode-scanner-modal/nfc-qrcode-scanner-modal.component'
-		);
+		const { NfcQrcodeScannerModalComponent } = await import('src/app/modals/nfc-qrcode-scanner-modal/nfc-qrcode-scanner-modal.component');
 
 		const { data, role } = await this.modalController
 			.create({
@@ -3339,7 +3337,10 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 		const logWarn = (...args: any[]) => console.warn('[POS-QR]', ...args);
 		const logErr = (...args: any[]) => console.error('[POS-QR]', ...args);
 
-		const code = this.getScannerRawValue(data)?.trim().replace(/^\uFEFF/, '') || '';
+		const code =
+			this.getScannerRawValue(data)
+				?.trim()
+				.replace(/^\uFEFF/, '') || '';
 		log('1. resolvePosQrScan START', { code });
 
 		if (!code) {
@@ -3507,11 +3508,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 		if (!/^SMC:/i.test(raw)) return null;
 
 		try {
-			const encoded = raw
-				.substring(4)
-				.replace(/\s+/g, '')
-				.replace(/-/g, '+')
-				.replace(/_/g, '/');
+			const encoded = raw.substring(4).replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
 			const normalized = encoded.padEnd(Math.ceil(encoded.length / 4) * 4, '=');
 			const decoded = atob(normalized);
 			const payload = JSON.parse(decoded);
@@ -3639,10 +3636,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 		const fromTagInfo = this.normalizeTagInfoUid(data?.tagInfo);
 		if (fromTagInfo) return fromTagInfo;
 
-		const fromNested =
-			this.normalizeTagInfoUid(data?.value?.tagInfo) ||
-			this.normalizeTagInfoUid(data?.tagInfo) ||
-			`${data?.uid || data?.serialNumber || ''}`.trim();
+		const fromNested = this.normalizeTagInfoUid(data?.value?.tagInfo) || this.normalizeTagInfoUid(data?.tagInfo) || `${data?.uid || data?.serialNumber || ''}`.trim();
 		if (fromNested) return fromNested;
 
 		return '';
@@ -3650,17 +3644,8 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 
 	private normalizeTagInfoUid(tagInfo: any): string {
 		if (!tagInfo) return '';
-		const fromIdentifier = Array.isArray(tagInfo.identifier)
-			? tagInfo.identifier.map((b: number) => Number(b).toString(16).padStart(2, '0')).join('')
-			: '';
-		const uid =
-			tagInfo.uid ||
-			tagInfo.UID ||
-			tagInfo.serialNumber ||
-			tagInfo.id ||
-			tagInfo.Id ||
-			fromIdentifier ||
-			'';
+		const fromIdentifier = Array.isArray(tagInfo.identifier) ? tagInfo.identifier.map((b: number) => Number(b).toString(16).padStart(2, '0')).join('') : '';
+		const uid = tagInfo.uid || tagInfo.UID || tagInfo.serialNumber || tagInfo.id || tagInfo.Id || fromIdentifier || '';
 		return `${uid || ''}`.trim();
 	}
 
@@ -3669,7 +3654,10 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 		let parsed: any = data?.value;
 		if (typeof parsed === 'string') parsed = this.parseNfcJsonValue(parsed);
 
-		const raw = this.getScannerRawValue(data)?.trim().replace(/^\uFEFF/, '') || '';
+		const raw =
+			this.getScannerRawValue(data)
+				?.trim()
+				.replace(/^\uFEFF/, '') || '';
 		if ((!parsed || typeof parsed !== 'object') && raw) {
 			const fromRaw = this.parseNfcJsonValue(raw);
 			if (fromRaw && typeof fromRaw === 'object') parsed = fromRaw;
@@ -3761,11 +3749,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 	 *                     false → ByScan = mã thẻ / raw (MemberCard.Code)
 	 * @param requireActiveMemberCard NFC: bắt buộc còn thẻ active
 	 */
-	private async findContactByScanValue(
-		value: string | number,
-		forceBpPrefix = false,
-		requireActiveMemberCard = false
-	): Promise<any | null> {
+	private async findContactByScanValue(value: string | number, forceBpPrefix = false, requireActiveMemberCard = false): Promise<any | null> {
 		let byScan = this.normalizePosByScan(value);
 		if (!byScan) {
 			console.log('[POS-NFC] findContactByScanValue empty after normalize', { value, forceBpPrefix });
@@ -3790,9 +3774,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 			ByScan: byScan,
 			RequireActiveMemberCard: requireActiveMemberCard,
 			count: Array.isArray(list) ? list.length : -1,
-			items: Array.isArray(list)
-				? list.map((x) => ({ Id: x?.Id, Code: x?.Code, Name: x?.Name, IDAddress: x?.IDAddress }))
-				: list,
+			items: Array.isArray(list) ? list.map((x) => ({ Id: x?.Id, Code: x?.Code, Name: x?.Name, IDAddress: x?.IDAddress })) : list,
 		});
 
 		if (!Array.isArray(list) || !list.length) return null;
@@ -3986,7 +3968,7 @@ export class POSOrderDetailPage extends PageBase implements CanComponentDeactiva
 		}
 	}
 
-	menuItemsPaging(event) { }
+	menuItemsPaging(event) {}
 
 	isCompleteLoaded = false;
 	async previewBill() {

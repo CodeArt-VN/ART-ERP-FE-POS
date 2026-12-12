@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -10,6 +10,7 @@ import { FormGroup, FormControl } from '@angular/forms';
 	selector: 'app-pos-cancel-modal',
 	templateUrl: './pos-cancel-modal.page.html',
 	styleUrls: ['./pos-cancel-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSCancelModalPage extends PageBase {

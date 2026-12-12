@@ -21,7 +21,9 @@
 			<datatable-column class="col-name" name="Name" property="Name" [navLink]="pageConfig.pageName"></datatable-column>
 			<datatable-column class="col-code" name="Print OBO" property="IsPrintOneByOne">
 				<ng-template let-i="row" datatable-cell-template>
-					<ion-icon class="min-btn" *ngIf="i.IsPrintOneByOne" name="checkmark"></ion-icon>
+					@if (i.IsPrintOneByOne) {
+					<ion-icon class="min-btn" name="checkmark"></ion-icon>
+					}
 				</ng-template>
 			</datatable-column>
 		</app-data-table>

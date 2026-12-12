@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Routes, RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule } from '@ionic/angular/lazy';
 import { TranslateModule } from '@ngx-translate/core';
 import { ShareDirectivesModule } from 'src/app/directives/share-directives.module';
 import { POSCustomerOrderPage } from './pos-customer-order.page';

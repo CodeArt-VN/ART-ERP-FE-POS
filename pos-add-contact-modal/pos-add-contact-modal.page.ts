@@ -1,6 +1,6 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { PageBase } from 'src/app/page-base';
-import { ModalController, NavController, LoadingController } from '@ionic/angular';
+import { ModalController, NavController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { CRM_ContactProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormGroup } from '@angular/forms';
@@ -10,6 +10,7 @@ import { ApiSetting } from 'src/app/services/static/api-setting';
 	selector: 'app-pos-add-contact-modal',
 	templateUrl: './pos-add-contact-modal.page.html',
 	styleUrls: ['./pos-add-contact-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSAddContactModalPage extends PageBase {

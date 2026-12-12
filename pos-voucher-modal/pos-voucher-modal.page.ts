@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PromotionService } from 'src/app/services/custom/promotion.service';
@@ -13,6 +13,7 @@ import { PR_ProgramService } from 'src/app/pages/PR/.services/pr-program.service
 	selector: 'app-pos-voucher-modal',
 	templateUrl: './pos-voucher-modal.page.html',
 	styleUrls: ['./pos-voucher-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSVoucherModalPage extends PageBase {
@@ -106,8 +107,7 @@ export class POSVoucherModalPage extends PageBase {
 						this.Voucher = voucher[0];
 						if (!this.Voucher.CanUse) {
 							this.env.showMessage(this.Voucher.ErrorMesage, 'danger');
-						}
-						else {
+						} else {
 							if (this.Voucher.Program.IsByPercent == true) {
 								this.Voucher.Program.PerCentValue = this.Voucher.Program.Value;
 								this.Voucher.Program.Value = (this.Voucher.Program.Value * this.SaleOrder.OriginalTotalBeforeDiscount) / 100;
@@ -127,12 +127,15 @@ export class POSVoucherModalPage extends PageBase {
 
 	async applyVoucher(line) {
 		this.submitAttempt = true;
-		this.promotionService.applyVoucher(this.SaleOrder, line.VoucherCode)
-			.then(savedItem => {
+		this.promotionService
+			.applyVoucher(this.SaleOrder, line.VoucherCode)
+			.then((savedItem) => {
 				this.modalController.dismiss(savedItem);
-			}).catch(err => {
+			})
+			.catch((err) => {
 				this.env.showErrorMessage(err);
-			}).finally(() => {
+			})
+			.finally(() => {
 				this.submitAttempt = false;
 			});
 

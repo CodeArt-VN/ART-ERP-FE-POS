@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { ModalController, LoadingController } from '@ionic/angular';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController, LoadingController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { ApiSetting } from 'src/app/services/static/api-setting';
@@ -9,6 +9,7 @@ import { SALE_OrderDetailProvider, SALE_OrderProvider } from 'src/app/services/s
 	selector: 'app-pos-discount-modal',
 	templateUrl: './pos-discount-modal.page.html',
 	styleUrls: ['./pos-discount-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSDiscountModalPage extends PageBase {

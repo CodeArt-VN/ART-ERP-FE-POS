@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -11,6 +11,7 @@ import { CommonService } from 'src/app/services/core/common.service';
 	selector: 'app-pos-kitchen-detail',
 	templateUrl: './pos-kitchen-detail.page.html',
 	styleUrls: ['./pos-kitchen-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSKitchenDetailPage extends PageBase {
@@ -38,8 +39,8 @@ export class POSKitchenDetailPage extends PageBase {
 			Name: ['', Validators.required],
 			Remark: [''],
 			IDPrinter: [''],
-			IsPrintList:[true],
-			IsPrintOneByOne:[false]
+			IsPrintList: [true],
+			IsPrintOneByOne: [false],
 		});
 	}
 	preLoadData(event?: any): void {
@@ -51,7 +52,7 @@ export class POSKitchenDetailPage extends PageBase {
 	}
 	loadedData(event?: any, ignoredFromGroup?: boolean): void {
 		super.loadedData(event);
-		if(!this.item.Id){
+		if (!this.item.Id) {
 			this.formGroup.get('IsPrintList').markAsDirty();
 		}
 	}

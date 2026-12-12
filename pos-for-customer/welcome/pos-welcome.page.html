@@ -5,20 +5,25 @@
 	<div class="slide-holder">
 		<!-- Scanning Slides Tab -->
 		<swiper-container pager="true" #slides [options]="slideOptsDefault" (init)="getSliders(slides)">
-			<swiper-slide *ngFor="let i of SlidingCard">
+			@for (i of SlidingCard; track i) {
+			<swiper-slide>
 				<div class="slide-view">
-					<div class="logo" *ngIf="i.Logo">
+					@if (i.Logo) {
+					<div class="logo">
 						<img [src]="i.Logo" #img />
 					</div>
-					<div class="splash" *ngIf="i.Splash">
+					} @if (i.Splash) {
+					<div class="splash">
 						<img [src]="i.Splash" loading="lazy" #img />
 					</div>
+					}
 					<div class="content">
 						<div class="header">
 							<ion-text>{{i.Header | translate}}</ion-text>
 						</div>
 						<div class="remark">{{i.Remark | translate}}</div>
-						<div class="note" *ngIf="i.Note">
+						@if (i.Note) {
+						<div class="note">
 							<div>{{i.Note.Note1 | translate}}</div>
 							<div>{{i.Note.Note2 | translate}}</div>
 							<div>{{i.Note.Note3 | translate}}</div>
@@ -28,9 +33,11 @@
 							<div>{{i.Note.Note4 | translate}}</div>
 							<div>{{i.Note.Note5 | translate}}</div>
 						</div>
+						}
 					</div>
 				</div>
 			</swiper-slide>
+			}
 		</swiper-container>
 
 		<ion-row class="sticky-btn">

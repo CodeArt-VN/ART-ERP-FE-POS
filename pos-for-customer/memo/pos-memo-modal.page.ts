@@ -1,18 +1,17 @@
 import { POSForCustomerService } from 'src/app/pages/POS/.services/pos-for-customer.service';
-import { Component } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	POS_MemoProvider,
-} from 'src/app/services/static/services.service';
+import { POS_MemoProvider } from 'src/app/services/static/services.service';
 import { CommonService } from 'src/app/services/core/common.service';
 
 @Component({
 	selector: 'app-pos-cusotmer-memo-modal',
 	templateUrl: './pos-memo-modal.page.html',
 	styleUrls: ['./pos-memo-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class POSCustomerMemoModalPage extends PageBase {
@@ -120,7 +119,8 @@ export class POSCustomerMemoModalPage extends PageBase {
 						resolve(data);
 					} else {
 						Object.assign(this.query, { IDTable: 401 });
-						this.posForCustomerService.memo(this.query)
+						this.posForCustomerService
+							.memo(this.query)
 							.then((result: any) => {
 								this.env.setStorage('memoList' + this.env.selectedBranch, result);
 								resolve(result);

@@ -37,15 +37,19 @@
 							placeholder="{{'Search by ID, Code, Name...' | translate}}"
 						>
 							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
+								@if (i) {
+								<div>
 									<div>
 										<span>{{i.Id}}</span>
-										<span *ngIf="i.Name">
+										@if (i.Name) {
+										<span>
 											|
 											<small> <b>{{i.Name}}</b></small></span
 										>
+										}
 									</div>
 								</div>
+								}
 							</ng-template>
 						</ng-select>
 					</div>
@@ -66,22 +70,26 @@
 							placeholder="{{'Search by ID, Code, Name...' | translate}}"
 						>
 							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
+								@if (i) {
+								<div>
 									<div>
 										<span>{{i.Id}}</span>
-										<span *ngIf="i.Name">
+										@if (i.Name) {
+										<span>
 											|
 											<small> <b>{{i.Name}}</b></small></span
 										>
+										}
 									</div>
 								</div>
+								}
 							</ng-template>
 						</ng-select>
 					</div>
 
-					<div class="c-control" *ngIf="isMerging">
+					@if (isMerging) {
+					<div class="c-control">
 						<label class="c-label" for="IDContact"> {{'Customer' | translate}} </label>
-
 						<ng-select
 							[(ngModel)]="item.IDContact"
 							appendTo="#order-detail-page"
@@ -98,21 +106,28 @@
 							placeholder="{{'Search by name, code or phone...' | translate}}"
 						>
 							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
+								@if (i) {
+								<div>
 									<div>
 										<span>{{i.Name}}</span>
-										<span *ngIf="i.WorkPhone">
+										@if (i.WorkPhone) {
+										<span>
 											|
 											<small> <b>{{i.WorkPhone}}</b></small></span
 										>
+										}
 									</div>
 									<small
-										>#<b><span class="important">{{i.Id}} - {{i.Code}}</span></b> <span *ngIf="i.AddressLine1"> | {{i.AddressLine1}}</span></small
+										>#<b><span class="important">{{i.Id}} - {{i.Code}}</span></b> @if (i.AddressLine1) {
+										<span> | {{i.AddressLine1}}</span>
+										}</small
 									>
 								</div>
+								}
 							</ng-template>
 						</ng-select>
 					</div>
+					}
 				</ion-col>
 			</ion-row>
 		</ion-grid>

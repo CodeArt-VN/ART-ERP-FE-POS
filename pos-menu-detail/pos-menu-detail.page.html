@@ -2,7 +2,8 @@
 	<app-toolbar [page]="this"></app-toolbar>
 </ion-header>
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<div id="pos-menu-detail" style="position: absolute"></div>
 		<div class="row-full shadow full-screen">
 			<ion-toolbar color="primary">
@@ -29,16 +30,21 @@
 							<ion-col size="12" size-sm size-xl="4">
 								<div class="avatar">
 									<div class="avatar-content">
-										<ion-img class="img" #img [src]="Image ? Image : noImage" (ionError)="img.src = noImage"/>		
+										<ion-img class="img" #img [src]="Image ? Image : noImage" (ionError)="img.src = noImage" />
 										<div class="image-upload">
-											<ion-icon color="primary" size="large" slot="icon-only" name="cloud-upload-outline" (click)="onClickUpload(true, this.item?.Id)"> </ion-icon>
+											<ion-icon
+												color="primary"
+												size="large"
+												slot="icon-only"
+												name="cloud-upload-outline"
+												(click)="onClickUpload(true, $safeNavigationMigration(this.item?.Id))"
+											>
+											</ion-icon>
 											<ion-label> {{'Upload image' | translate}}</ion-label>
 										</div>
-									</div>		
+									</div>
 								</div>
-								
 							</ion-col>
-
 						</ion-row>
 						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
@@ -53,14 +59,17 @@
 											<datatable-empty-message subMessage="Please click add new to start...">
 												<ng-template datatable-empty-message-template>
 													<div>
-														<ion-button *ngIf="formGroup.controls.Id.value != null" size="small" (click)="addItemLine({}, true)">
+														@if (formGroup.controls.Id.value != null) {
+														<ion-button size="small" (click)="addItemLine({}, true)">
 															<ion-icon slot="start" name="add-circle-outline"></ion-icon>
 															{{ 'Add product' | translate }}
 														</ion-button>
+														}
 													</div>
 												</ng-template>
 											</datatable-empty-message>
-											<datatable-column [checkbox]="true" property="value" *ngIf="pageConfig.canEdit">
+											@if (pageConfig.canEdit) {
+											<datatable-column [checkbox]="true" property="value">
 												<ng-template datatable-header-template>
 													<input class="c-checkbox" type="checkbox" (change)="toggleSelectAll()" [checked]="isAllSelected" />
 												</ng-template>
@@ -71,6 +80,7 @@
 													></app-input-control>
 												</ng-template>
 											</datatable-column>
+											}
 											<datatable-column class="col-id" name="No." property="#"></datatable-column>
 											<datatable-column class="col-name item-name" name="Items" property="value">
 												<ng-template let-g="row" datatable-cell-template>
@@ -88,33 +98,34 @@
 											</datatable-column>
 											<datatable-column class="col-kit" name="Kitchen" property="value">
 												<ng-template datatable-header-template>
-													<ng-container *ngFor="let k of kitchenList">
-														<ion-button
-															[disabled]="!pageConfig.canEdit || submitAttempt"
-															[fill]="isKitcheChecked(k) ? 'solid' : 'outline'"
-															expand="block"
-															size="small"
-															(click)="toggleKitchenAll(k)"
-														>
-															{{ k.Name }}
-														</ion-button>
-													</ng-container>
+													@for (k of kitchenList; track k) {
+													<ion-button
+														[disabled]="!pageConfig.canEdit || submitAttempt"
+														[fill]="isKitcheChecked(k) ? 'solid' : 'outline'"
+														expand="block"
+														size="small"
+														(click)="toggleKitchenAll(k)"
+													>
+														{{ k.Name }}
+													</ion-button>
+													}
 												</ng-template>
 												<ng-template let-g="row" datatable-cell-template>
-													<ng-container *ngFor="let k of kitchenList">
-														<ion-button 
-															[disabled]="!pageConfig.canEdit || submitAttempt"
-															[fill]=" isHaveKitchen(g,k.Id)  ? 'solid' : 'outline'"
-															expand="block"
-															size="small"
-															(click)="toogleKitchenSet(g, k)"
-														>
-															{{k.Name}}
-														</ion-button>
-													</ng-container>
+													@for (k of kitchenList; track k) {
+													<ion-button
+														[disabled]="!pageConfig.canEdit || submitAttempt"
+														[fill]=" isHaveKitchen(g,k.Id)  ? 'solid' : 'outline'"
+														expand="block"
+														size="small"
+														(click)="toogleKitchenSet(g, k)"
+													>
+														{{k.Name}}
+													</ion-button>
+													}
 												</ng-template>
 											</datatable-column>
-											<datatable-column class="col-del" name="" property="value" *ngIf="pageConfig.canEdit">
+											@if (pageConfig.canEdit) {
+											<datatable-column class="col-del" name="" property="value">
 												<ng-template let-g="row" let-idx="idx" datatable-cell-template>
 													<ion-icon
 														size="large"
@@ -126,12 +137,13 @@
 													></ion-icon>
 												</ng-template>
 											</datatable-column>
-											<datatable-column class="col-del" name="" property="value" *ngIf="pageConfig.canEdit">
+											} @if (pageConfig.canEdit) {
+											<datatable-column class="col-del" name="" property="value">
 												<ng-template datatable-header-template>
 													<ion-icon
 														color="danger"
 														class="min-btn clickable"
-														title="{{ 'SELECTED_ITEMS' | translate: { COUNT: selectedLines.controls?.length } }}"
+														title="{{ 'SELECTED_ITEMS' | translate: { COUNT: $safeNavigationMigration(selectedLines.controls?.length) } }}"
 														name="trash-outline"
 														(click)="removeSelectedItems()"
 													></ion-icon>
@@ -140,39 +152,57 @@
 													<ion-icon color="danger" class="min-btn clickable" name="trash-outline" (click)="removeLine(idx)"></ion-icon>
 												</ng-template>
 											</datatable-column>
+											}
 											<datatable-column class="col-icon large" name="Image" property="value">
 												<ng-template let-g="row" let-idx="idx" datatable-cell-template>
-													<div class="img-wrapper" (click)="zoomImage(g.controls.Image?.value)">
-														<ion-img  slot="start" #img [src]="g.controls.Image?.value" (ionError)="img.src = noImage"></ion-img>				
+													<div class="img-wrapper" (click)="zoomImage($safeNavigationMigration(g.controls.Image?.value))">
+														<ion-img
+															slot="start"
+															#img
+															[src]="$safeNavigationMigration(g.controls.Image?.value)"
+															(ionError)="img.src = noImage"
+														></ion-img>
 													</div>
 												</ng-template>
 											</datatable-column>
-											<datatable-column class="col-code" name="Upload" property="value" *ngIf="pageConfig.canEdit">
-												<ng-template let-g="row" let-idx="idx" datatable-cell-template>										
-													<ion-icon color="primary"  class="min-btn clickable" name="cloud-upload-outline" *ngIf="pageConfig.canEdit && g.controls.Id?.value > 0" (click)="onClickUpload(false, g.controls.Id?.value)"></ion-icon>
+											@if (pageConfig.canEdit) {
+											<datatable-column class="col-code" name="Upload" property="value">
+												<ng-template let-g="row" let-idx="idx" datatable-cell-template>
+													@if (pageConfig.canEdit && g.controls.Id?.value > 0) {
+													<ion-icon
+														color="primary"
+														class="min-btn clickable"
+														name="cloud-upload-outline"
+														(click)="onClickUpload(false, $safeNavigationMigration(g.controls.Id?.value))"
+													></ion-icon>
+													}
 												</ng-template>
 											</datatable-column>
+											}
 										</app-data-table>
 									</div>
 								</ng-container>
-								
-								<div class="ion-padding" *ngIf="pageConfig.canEdit && !formGroup.invalid">
+								@if (pageConfig.canEdit && !formGroup.invalid) {
+								<div class="ion-padding">
 									<ion-button fill="clear" size="small" (click)="addItemLine({}, true)">
 										<ion-icon slot="start" name="add-circle-outline"></ion-icon>
 										{{ 'Add product' | translate }}
 									</ion-button>
 								</div>
+								}
 							</ion-col>
-						
 						</ion-row>
 					</form>
 				</div>
 			</ion-grid>
 		</div>
 	</div>
+	}
 	<input type="file" #uploadImage class="hide-all" (change)="onFileSelected($event)" accept="image/*" />
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-	<div *ngIf="zoomedImage" class="zoom-overlay" (click)="zoomedImage = null">
+	@if (zoomedImage) {
+	<div class="zoom-overlay" (click)="zoomedImage = null">
 		<ion-img class="zoomed-img" [src]="zoomedImage" #img (ionError)="img.src = noImage" (click)="$event.stopPropagation()"></ion-img>
 	</div>
+	}
 </ion-content>

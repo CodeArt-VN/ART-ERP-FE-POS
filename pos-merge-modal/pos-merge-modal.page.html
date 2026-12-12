@@ -40,48 +40,54 @@
 							placeholder="{{'Search for name, code or phone number' | translate}}"
 						>
 							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
+								@if (i) {
+								<div>
 									<div>
 										<span>{{i.Name}}</span>
-										<span *ngIf="i.WorkPhone">
+										@if (i.WorkPhone) {
+										<span>
 											|
 											<small> <b>{{i.WorkPhone}}</b></small></span
 										>
+										}
 									</div>
 									<small
-										>#<b><span class="important">{{i.Id}} - {{i.Code}}</span></b> <span *ngIf="i.AddressLine1"> | {{i.AddressLine1}}</span></small
+										>#<b><span class="important">{{i.Id}} - {{i.Code}}</span></b> @if (i.AddressLine1) {
+										<span> | {{i.AddressLine1}}</span>
+										}</small
 									>
 								</div>
+								}
 							</ng-template>
 						</ng-select>
 					</div>
 
 					<!-- <div class="c-control ">
-                        <ion-button size="small" [disabled]="!pageConfig.canEdit" (click)="item.IsSampleOrder = !item.IsSampleOrder;" [fill]=" item.IsSampleOrder? 'solid' : 'outline' ">
-                            {{'Sample' | translate}}
-                        </ion-button>
-                        <ion-button size="small" [disabled]="!pageConfig.canEdit" (click)="item.IsUrgentOrders = !item.IsUrgentOrders;" [fill]=" item.IsUrgentOrders? 'solid' : 'outline' ">
-                            {{'Urgent order' | translate}}
-                        </ion-button>
-                        <ion-button size="small" [disabled]="!pageConfig.canEdit" (click)="item.IsWholeSale = !item.IsWholeSale;" [fill]=" item.IsWholeSale? 'solid' : 'outline' ">
-                            {{'Wholesale customer' | translate}}
-                        </ion-button>
-                    </div> -->
-					<div class="c-control" *ngIf="paymentReceived > 0">
+              <ion-button size="small" [disabled]="!pageConfig.canEdit" (click)="item.IsSampleOrder = !item.IsSampleOrder;" [fill]=" item.IsSampleOrder? 'solid' : 'outline' ">
+                {{'Sample' | translate}}
+              </ion-button>
+              <ion-button size="small" [disabled]="!pageConfig.canEdit" (click)="item.IsUrgentOrders = !item.IsUrgentOrders;" [fill]=" item.IsUrgentOrders? 'solid' : 'outline' ">
+                {{'Urgent order' | translate}}
+              </ion-button>
+              <ion-button size="small" [disabled]="!pageConfig.canEdit" (click)="item.IsWholeSale = !item.IsWholeSale;" [fill]=" item.IsWholeSale? 'solid' : 'outline' ">
+                {{'Wholesale customer' | translate}}
+              </ion-button>
+            </div> -->
+					@if (paymentReceived > 0) {
+					<div class="c-control">
 						<label class="c-label">{{'Total' | translate}}</label>
-						<div class="c-input">
-							{{mergePayableAmount | number:'1.0-0'}}
-						</div>
+						<div class="c-input">{{mergePayableAmount | number:'1.0-0'}}</div>
 					</div>
-					<div class="c-control" *ngIf="paymentReceived > 0">
+					} @if (paymentReceived > 0) {
+					<div class="c-control">
 						<label class="c-label">{{'Payment' | translate}}</label>
-						<div class="c-input">
-							{{paymentReceived | number:'1.0-0'}}
-						</div>
+						<div class="c-input">{{paymentReceived | number:'1.0-0'}}</div>
 					</div>
-					<ion-text color="danger" *ngIf="paymentValidationMessage">
+					} @if (paymentValidationMessage) {
+					<ion-text color="danger">
 						<small>{{paymentValidationMessage | translate}}</small>
 					</ion-text>
+					}
 				</ion-col>
 			</ion-row>
 		</ion-grid>
