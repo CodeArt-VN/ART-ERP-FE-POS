@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { POS_CashHandoverProvider, POS_ShiftProvider, SALE_OrderProvider } from 'src/app/services/static/services.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import { ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/lazy';
 import { POSShiftDetailPage } from '../pos-shift-detail/pos-shift-detail.page';
 export interface SyncConflictResolution {
 }
